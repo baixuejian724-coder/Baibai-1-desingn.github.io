@@ -69,7 +69,7 @@
     background:var(--bg-base); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
     -webkit-font-smoothing:antialiased;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 30px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);
     min-height:100vh;
   }
   .wrap{max-width:560px;margin:0 auto;padding:0 16px}
@@ -237,7 +237,7 @@
   .hint{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.75;margin:24px 10px 0;font-weight:500}
   @media (display-mode:standalone){.hint{display:none}}
   .toast{
-    position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);
+    position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 104px);
     transform:translate(-50%,16px) scale(.96);color:var(--ink);font-weight:600;
     padding:13px 24px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;
     transition:opacity .25s ease,transform .3s cubic-bezier(.3,1.4,.4,1);z-index:9;white-space:nowrap;
@@ -326,6 +326,67 @@
   .reader-empty{text-align:center;color:var(--muted);padding:36px 0;font-size:15px}
 
 
+
+  /* ---- pages + bottom tab bar ---- */
+  .page{animation:pageIn .38s cubic-bezier(.3,1,.3,1)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+  .page-head{padding:calc(env(safe-area-inset-top,0px) + 22px) 4px 2px}
+  .page-head h1{font-family:"Noto Serif SC",serif;font-size:30px;font-weight:900;margin:0;letter-spacing:.01em}
+  .page-head p{color:var(--muted);font-size:13.5px;margin:6px 0 0;font-weight:500}
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:20;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+    width:min(520px,calc(100% - 24px));
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:7px;
+    border-radius:999px;background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);
+    border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  }
+  .tabbar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(118deg,var(--sheen),rgba(255,255,255,0) 46%)}
+  .tab{
+    appearance:none;border:none;background:none;cursor:pointer;font-family:inherit;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:999px;
+    font-size:12px;font-weight:600;position:relative;z-index:1;
+    transition:color .2s ease,background .25s ease,transform .18s cubic-bezier(.3,1.4,.4,1);
+  }
+  .tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab:active{transform:scale(.92)}
+  .tab.active{color:var(--gold);background:var(--chip-bg);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px var(--glass-border),0 6px 16px rgba(38,52,96,.12)}
+  /* ---- reader extras: search / bookmarks / progress ---- */
+  .reader-tools{display:flex;gap:10px;margin-top:14px}
+  .reader-tools .reader-search{flex:1;min-width:0}
+  .search-results{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+  .search-hit{
+    appearance:none;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left;width:100%;
+    padding:13px 16px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);
+    box-shadow:var(--glass-shadow);font-size:14.5px;line-height:1.65;
+  }
+  .search-hit:active{filter:brightness(1.1)}
+  .search-hit .ref{display:block;color:var(--gold);font-weight:700;font-size:12.5px;margin-bottom:3px;letter-spacing:.05em}
+  .search-hit mark,.verse mark{background:linear-gradient(180deg,rgba(255,232,168,.95),rgba(227,188,99,.85));
+    color:inherit;border-radius:4px;padding:0 2px}
+  .verse.hit{background:var(--chip-bg);border-radius:14px;padding-left:10px;padding-right:10px;
+    box-shadow:inset 0 0 0 1px var(--glass-border)}
+  .bookmark-bar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .bookmark-bar .bar-btn{flex:1}
+  .bar-btn.on{color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold-bright),inset 0 1px 0 rgba(255,255,255,.6)}
+  .bm-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .bm-item{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 18px;border-radius:999px;
+    border:1px solid var(--glass-border);background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);
+    box-shadow:var(--glass-shadow)}
+  .bm-item .bm-name{flex:1;min-width:0;font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:none;border:none;
+    color:var(--ink);text-align:left;font-family:"Noto Serif SC",serif;padding:8px 0}
+  .bm-del{appearance:none;border:none;background:var(--chip-bg);color:var(--muted);cursor:pointer;
+    width:38px;height:38px;border-radius:50%;font-size:16px;flex:0 0 auto}
+  .read-progress{margin-top:14px}
+  .card{border-radius:36px}
+  .hero{border-radius:40px}
+
   /* no backdrop-filter / reduced transparency: keep it legible, near-solid */
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .hero,.card,.stat,.toast,.reader-bar,.book-btn{background:rgba(255,255,255,.92)}
@@ -340,12 +401,14 @@
   @media (prefers-reduced-motion: reduce){
     .bar i,.toast,.check-btn,.ghost-btn,.cal-nav button,.book-btn,.chapter-btn,.bar-btn,.primary-btn{transition:none}
     .orb{animation:none}
+    .page{animation:none}
   }
 </style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
 
+<div class="page" id="page-today">
 <header class="hero" id="homeHero">
   <div class="wrap">
     <div class="dateline" id="dateline"></div>
@@ -388,6 +451,12 @@
     </div>
   </section>
 
+</main>
+</div>
+
+<div class="page" id="page-checkin" hidden>
+<main class="wrap">
+  <div class="page-head"><h1>打卡</h1><p>读完今日章节，点按钮完成打卡</p></div>
   <section class="card checkin" aria-label="读经打卡">
     <button class="check-btn" id="checkBtn" type="button"></button>
     <div class="check-msg" id="checkMsg"></div>
@@ -400,6 +469,12 @@
     <div class="stat"><div class="num" id="statMonth">0</div><div class="lbl">本月打卡</div></div>
   </section>
 
+</main>
+</div>
+
+<div class="page" id="page-calendar" hidden>
+<main class="wrap">
+  <div class="page-head"><h1>日历</h1><p>金色圆点是已打卡的日子</p></div>
   <section class="card" aria-label="打卡日历">
     <div class="cal-head">
       <h2 id="calTitle"></h2>
@@ -417,9 +492,10 @@
 
   <p class="hint">添加到桌面：先删掉桌面上旧的 Muse 图标，<br />再把本页链接粘贴到 <strong>Safari</strong> 打开（不要在 Muse 里面添加），<br />点「分享 → 添加到主屏幕」。添加前预览应显示圣经图标和「圣经打卡」，<br />若预览还是 Muse 图标，说明打开的不是本页链接，请勿添加。<br />打卡记录与阅读位置保存在本机。</p>
 </main>
+</div>
 
-
-<main class="wrap reader" id="reader" hidden>
+<div class="page" id="page-read" hidden>
+<main class="wrap reader" id="reader">
   <div class="reader-bar">
     <button class="bar-btn" id="readerBack" type="button">‹ 返回</button>
     <div class="reader-title" id="readerTitle">圣经</div>
@@ -429,6 +505,10 @@
 
   <section id="bookView" aria-label="书卷目录">
     <input class="reader-search" id="bookSearch" type="search" placeholder="搜索书卷，如：诗篇、约翰福音" aria-label="搜索书卷" />
+    <div id="bookmarkSection" hidden>
+      <div class="testament">我的书签<span>收藏的章节</span></div>
+      <div class="bm-list" id="bookmarkList"></div>
+    </div>
     <div id="bookList"></div>
   </section>
 
@@ -440,7 +520,19 @@
 
   <section id="textView" aria-label="经文" hidden>
     <div class="chapter-head" id="textHead"></div>
-    <p class="chapter-sub">和合本 · 点按任意一节即可复制</p>
+    <p class="chapter-sub" id="textSub">和合本 · 点按任意一节即可复制</p>
+    <div class="read-progress">
+      <div class="bar" style="margin-top:0"><i id="readProgressBar"></i></div>
+      <div class="bar-note"><span id="readProgressNote"></span><span id="readProgressPct"></span></div>
+    </div>
+    <div class="reader-tools">
+      <input class="reader-search" id="verseSearch" type="search" placeholder="在本卷搜索经文关键词" aria-label="在本卷搜索经文" />
+      <button class="bar-btn" id="verseSearchBtn" type="button">搜索</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="bookmark-bar">
+      <button class="bar-btn" id="bookmarkToggle" type="button">☆ 收藏本章</button>
+    </div>
     <div class="card verses" id="verses" style="margin-top:8px"></div>
     <button class="primary-btn reader-checkin" id="readerCheckin" type="button">读完了 · 今日打卡</button>
     <div class="chapter-nav">
@@ -450,6 +542,26 @@
     </div>
   </section>
 </main>
+</div>
+
+<nav class="tabbar" aria-label="主导航">
+  <button class="tab active" type="button" data-page="today" aria-label="今日">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+    <span>今日</span>
+  </button>
+  <button class="tab" type="button" data-page="read" aria-label="读经">
+    <svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2z"/><path d="M12 6v14"/></svg>
+    <span>读经</span>
+  </button>
+  <button class="tab" type="button" data-page="checkin" aria-label="打卡">
+    <svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>
+    <span>打卡</span>
+  </button>
+  <button class="tab" type="button" data-page="calendar" aria-label="日历">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <span>日历</span>
+  </button>
+</nav>
 
 <div class="toast" id="toast"></div>
 
@@ -665,13 +777,13 @@ function renderCheckin(){
 checkBtn.addEventListener("click", function(){
   if(state.days[todayKey]) return;
   state.days[todayKey] = Date.now();
-  save(); renderCheckin(); renderCalendar();
+  save(); renderCheckin(); renderCalendar(); updateReaderCheckin();
   toast("打卡成功，愿神祝福你 🙏");
   sparks(checkBtn);
 });
 undoBtn.addEventListener("click", function(){
   delete state.days[todayKey];
-  save(); renderCheckin(); renderCalendar();
+  save(); renderCheckin(); renderCalendar(); updateReaderCheckin();
   toast("已取消今日打卡");
 });
 
@@ -775,17 +887,35 @@ function setReaderMode(mode, title){
   document.getElementById("fontUp").style.visibility = mode==="text" ? "visible" : "hidden";
   window.scrollTo(0,0);
 }
-function openReader(){
-  document.getElementById("homeHero").hidden = true;
-  document.getElementById("homeMain").hidden = true;
-  document.getElementById("reader").hidden = false;
-}
-function closeReader(){
-  document.getElementById("reader").hidden = true;
-  document.getElementById("homeHero").hidden = false;
-  document.getElementById("homeMain").hidden = false;
-  updateContinueBtn();
+var PAGES = ["today","read","checkin","calendar"];
+var curPage = "today";
+function showPage(name){
+  curPage = name;
+  PAGES.forEach(function(p){
+    document.getElementById("page-"+p).hidden = p!==name;
+  });
+  var tabs = document.querySelectorAll(".tabbar .tab");
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle("active", tabs[i].getAttribute("data-page")===name);
+  }
+  if(name==="read") renderBookmarks();
   window.scrollTo(0,0);
+}
+(function(){
+  var tabs = document.querySelectorAll(".tabbar .tab");
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener("click", function(){
+      var name = this.getAttribute("data-page");
+      if(name==="read" && readerMode==="books")
+        renderBookList(document.getElementById("bookSearch").value.trim());
+      showPage(name);
+    });
+  }
+})();
+function openReader(){ showPage("read"); }
+function closeReader(){
+  updateContinueBtn();
+  showPage("today");
 }
 function renderBookList(filter){
   var html = "", groups = [["旧约",0,39],["新约",39,66]], shown = 0;
@@ -853,17 +983,32 @@ function showChapter(b, c){
   document.getElementById("prevChapter").disabled = (b===0 && c===1);
   document.getElementById("nextChapter").disabled = (b===65 && c===BOOKS[65][1]);
   updateReaderCheckin();
+  updateReadProgress();
+  updateBookmarkBtn();
+  if(!pendingHit) document.getElementById("searchResults").innerHTML = "";
   setReaderMode("text", title);
   loadBook(b, function(chapters){
     if(curBook!==b || curChapter!==c || readerMode!=="text") return;
     var verses = chapters[c-1] || [];
     var html = "";
+    var hit = (pendingHit && pendingHit.b===b && pendingHit.c===c) ? pendingHit : null;
     for(var v=0;v<verses.length;v++){
-      html += '<p class="verse" data-verse="'+(v+1)+'"><sup>'+(v+1)+'</sup>'+verses[v]+'</p>';
+      var vt = escHtml(verses[v]);
+      if(hit && hit.v===v+1)
+        vt = vt.split(escHtml(hit.kw)).join("<mark>"+escHtml(hit.kw)+"</mark>");
+      html += '<p class="verse'+(hit&&hit.v===v+1?" hit":"")+'" data-verse="'+(v+1)+
+        '"><sup>'+(v+1)+'</sup>'+vt+'</p>';
     }
     var box = document.getElementById("verses");
     box.innerHTML = html || '<div class="reader-empty">这一章暂无经文</div>';
     applyFont();
+    if(hit){
+      pendingHit = null;
+      var target = box.querySelector(".verse.hit");
+      if(target && target.scrollIntoView) setTimeout(function(){
+        target.scrollIntoView({behavior:"smooth", block:"center"});
+      }, 60);
+    }
     var rows = box.querySelectorAll(".verse");
     for(var j=0;j<rows.length;j++){
       rows[j].addEventListener("click", function(){
@@ -878,6 +1023,113 @@ function showChapter(b, c){
     }
   });
 }
+
+/* ---------- 书签收藏 ---------- */
+function bookmarks(){
+  if(!Array.isArray(state.bookmarks)) state.bookmarks = [];
+  return state.bookmarks;
+}
+function isBookmarked(b,c){
+  return bookmarks().some(function(m){ return m.b===b && m.c===c; });
+}
+function updateBookmarkBtn(){
+  var btn = document.getElementById("bookmarkToggle");
+  var on = isBookmarked(curBook, curChapter);
+  btn.textContent = on ? "★ 已收藏本章" : "☆ 收藏本章";
+  btn.classList.toggle("on", on);
+}
+function renderBookmarks(){
+  var list = bookmarks(), sec = document.getElementById("bookmarkSection");
+  sec.hidden = !list.length;
+  var html = "";
+  list.forEach(function(m, idx){
+    html += '<div class="bm-item"><button class="bm-name" type="button" data-bm="'+idx+'">' +
+      BOOKS[m.b][0] + ' 第 ' + m.c + ' 章</button>' +
+      '<button class="bm-del" type="button" data-bmdel="'+idx+'" aria-label="删除书签">×</button></div>';
+  });
+  document.getElementById("bookmarkList").innerHTML = html;
+  var names = document.querySelectorAll("#bookmarkList .bm-name");
+  for(var i=0;i<names.length;i++) names[i].addEventListener("click", function(){
+    var m = bookmarks()[parseInt(this.getAttribute("data-bm"),10)];
+    if(m) showChapter(m.b, m.c);
+  });
+  var dels = document.querySelectorAll("#bookmarkList .bm-del");
+  for(var j=0;j<dels.length;j++) dels[j].addEventListener("click", function(){
+    bookmarks().splice(parseInt(this.getAttribute("data-bmdel"),10),1);
+    save(); renderBookmarks(); updateBookmarkBtn(); toast("书签已删除");
+  });
+}
+document.getElementById("bookmarkToggle").addEventListener("click", function(){
+  var list = bookmarks();
+  for(var i=0;i<list.length;i++){
+    if(list[i].b===curBook && list[i].c===curChapter){
+      list.splice(i,1); save(); updateBookmarkBtn(); renderBookmarks();
+      toast("已取消收藏"); return;
+    }
+  }
+  list.unshift({b:curBook, c:curChapter, t:Date.now()});
+  save(); updateBookmarkBtn(); renderBookmarks();
+  toast("已收藏 " + BOOKS[curBook][0] + " 第 " + curChapter + " 章");
+});
+
+/* ---------- 阅读进度 ---------- */
+function updateReadProgress(){
+  var total = BOOKS[curBook][1];
+  var pct = Math.round(curChapter/total*100);
+  document.getElementById("readProgressBar").style.width = pct + "%";
+  document.getElementById("readProgressNote").textContent =
+    BOOKS[curBook][0] + " 第 " + curChapter + " / " + total + " 章";
+  document.getElementById("readProgressPct").textContent = pct + "%";
+}
+
+/* ---------- 本卷经文关键词搜索 ---------- */
+var pendingHit = null;
+function escHtml(t){
+  return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function searchVerses(){
+  var kw = document.getElementById("verseSearch").value.trim();
+  var box = document.getElementById("searchResults");
+  if(!kw){ box.innerHTML=""; return; }
+  var b = curBook;
+  box.innerHTML = '<div class="reader-loading" style="padding:20px 0">正在搜索…</div>';
+  loadBook(b, function(chapters){
+    if(curBook!==b) return;
+    var hits = [];
+    for(var c=0;c<chapters.length && hits.length<50;c++){
+      for(var v=0;v<chapters[c].length && hits.length<50;v++){
+        if(chapters[c][v].indexOf(kw)!==-1) hits.push({c:c+1, v:v+1, t:chapters[c][v]});
+      }
+    }
+    if(!hits.length){
+      box.innerHTML = '<div class="reader-empty" style="padding:18px 0">在' + BOOKS[b][0] +
+        '里没有找到「' + escHtml(kw) + '」</div>';
+      return;
+    }
+    var html = '<p class="chapter-sub" style="margin:2px">在' + BOOKS[b][0] + '找到 ' +
+      hits.length + ' 处' + (hits.length>=50?"（仅显示前 50 处）":"") + '，点按跳转</p>';
+    hits.forEach(function(h, idx){
+      var t = escHtml(h.t).split(escHtml(kw)).join("<mark>"+escHtml(kw)+"</mark>");
+      html += '<button class="search-hit" type="button" data-hit="'+idx+'">' +
+        '<span class="ref">' + BOOKS[b][0] + ' ' + h.c + ':' + h.v + '</span>' + t + '</button>';
+    });
+    box.innerHTML = html;
+    var btns = box.querySelectorAll(".search-hit");
+    for(var i=0;i<btns.length;i++) btns[i].addEventListener("click", function(){
+      var h = hits[parseInt(this.getAttribute("data-hit"),10)];
+      pendingHit = {b:b, c:h.c, v:h.v, kw:kw};
+      box.innerHTML = "";
+      document.getElementById("verseSearch").value = "";
+      if(h.c===curChapter && readerMode==="text") showChapter(b, h.c);
+      else showChapter(b, h.c);
+    });
+  });
+}
+document.getElementById("verseSearchBtn").addEventListener("click", searchVerses);
+document.getElementById("verseSearch").addEventListener("keydown", function(e){
+  if(e.key==="Enter"){ e.preventDefault(); searchVerses(); }
+});
+
 document.getElementById("openBooks").addEventListener("click", showBooks);
 document.getElementById("continueRead").addEventListener("click", function(){
   var r = savedPos();
@@ -915,6 +1167,7 @@ document.getElementById("readerCheckin").addEventListener("click", function(){
   updateReaderCheckin();
 });
 updateContinueBtn();
+renderBookmarks();
 
 renderCheckin();
 renderCalendar();
