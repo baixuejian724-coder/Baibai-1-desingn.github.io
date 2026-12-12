@@ -615,6 +615,20 @@
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
       transition-duration:.01ms !important}
   }
+
+  /* 读经计划 */
+  .plan-option{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:14px 16px;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--card-strong);cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}
+  .plan-option:hover{transform:translateY(-1px)}
+  .plan-option:active{transform:scale(.97)}
+  .plan-option .po-main{flex:1;min-width:0}
+  .plan-option .po-name{display:block;font-size:15.5px;font-weight:600}
+  .plan-option .po-meta{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .plan-option .po-go{color:var(--gold);font-size:18px}
+  .plan-option.current{border-color:var(--gold)}
+  .today-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .today-chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-strong);color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .today-chip:hover{transform:translateY(-1px)}
+  .today-chip:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -637,20 +651,26 @@
 
 <main class="wrap" id="homeMain">
 
-  <section class="card" aria-label="今日读经">
-    <h2>今日读经</h2>
-    <p class="sub">新约一年读经计划 · 每天一章</p>
-    <div class="plan-row">
-      <div class="plan-badge">经</div>
-      <div class="plan-main">
-        <div class="plan-chapter" id="planChapter"></div>
-        <div class="plan-note" id="planNote"></div>
+  <section class="card" aria-label="读经计划">
+    <h2>读经计划</h2>
+    <p class="sub" id="planSub">选择一个适合你的计划，每天按进度读</p>
+    <div id="planList"></div>
+    <div id="planActive" hidden>
+      <div class="plan-row">
+        <div class="plan-badge">经</div>
+        <div class="plan-main">
+          <div class="plan-chapter" id="planChapter"></div>
+          <div class="plan-note" id="planNote"></div>
+        </div>
       </div>
-    </div>
-    <div class="bar"><i id="planBar"></i></div>
-    <div class="bar-note"><span id="planProgress"></span><span>共 260 章</span></div>
-    <div class="entry-actions" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
-      <button class="primary-btn" id="readToday" type="button">开始阅读今日章节</button>
+      <div class="today-chips" id="planTodayChapters"></div>
+      <div class="bar"><i id="planBar"></i></div>
+      <div class="bar-note"><span id="planProgress"></span><span id="planTotal"></span></div>
+      <div class="entry-actions" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="primary-btn" id="readToday" type="button">开始阅读今日章节</button>
+        <button class="ghost-btn" id="changePlan" type="button">更换计划</button>
+        <button class="ghost-btn" id="restartPlan" type="button">重新开始</button>
+      </div>
     </div>
   </section>
 
@@ -929,20 +949,121 @@ document.getElementById("copyVerse").addEventListener("click", function(){
   }
 });
 
-/* ---------- 今日读经计划 ---------- */
-var todayBook = "", todayChapter = 1;
-(function(){
-  var idx = (dayOfYear(today)-1) % 260, acc = 0, book = "", chap = 0;
-  for(var i=0;i<NT_BOOKS.length;i++){
-    if(idx < acc + NT_BOOKS[i][1]){ book = NT_BOOKS[i][0]; chap = idx - acc + 1; break; }
-    acc += NT_BOOKS[i][1];
+/* ---------- 读经计划（多计划可选） ---------- */
+var PLANS = [
+  {id:"all",    name:"全本圣经一年",       range:"创世记 — 启示录", from:0,  to:65, days:365},
+  {id:"nt",     name:"新约一年",           range:"马太福音 — 启示录", from:39, to:65, days:365},
+  {id:"ot",     name:"旧约一年",           range:"创世记 — 玛拉基书", from:0,  to:38, days:365},
+  {id:"gospel", name:"福音书 30 天",       range:"马太福音 — 约翰福音", from:39, to:42, days:30},
+  {id:"psalm",  name:"诗篇箴言一月",       range:"诗篇 + 箴言", from:18, to:19, days:31},
+  {id:"acts",   name:"使徒行传到启示录 90 天", range:"使徒行传 — 启示录", from:43, to:65, days:90}
+];
+var planCache = {};
+function planChapters(plan){
+  if(planCache[plan.id]) return planCache[plan.id];
+  var list = [];
+  for(var b=plan.from;b<=plan.to;b++)
+    for(var c=1;c<=BOOKS[b][1];c++) list.push({b:b,c:c});
+  planCache[plan.id] = list;
+  return list;
+}
+function planById(id){
+  for(var i=0;i<PLANS.length;i++) if(PLANS[i].id===id) return PLANS[i];
+  return null;
+}
+function parseKey(k){
+  var p = String(k||"").split("-");
+  if(p.length!==3) return null;
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return isNaN(d) ? null : d;
+}
+var todayPlanChapters = [];
+function renderPlan(showList){
+  var listEl = document.getElementById("planList");
+  var activeEl = document.getElementById("planActive");
+  if(!listEl || typeof BOOKS === "undefined") return;
+  var saved = (state.plan && planById(state.plan.id)) ? state.plan : null;
+  var plan = saved ? planById(saved.id) : null;
+
+  if(!plan || showList){
+    document.getElementById("planSub").textContent = plan ? "点选即可更换计划（从今天重新开始）" : "选择一个适合你的计划，每天按进度读";
+    var html = "";
+    PLANS.forEach(function(pl){
+      var total = planChapters(pl).length;
+      var per = total/pl.days;
+      var perText = per < 1 ? "每天约 " + (Math.round(per*10)/10) + " 章（有休息日）" : "每天约 " + (Math.round(per*10)/10) + " 章";
+      html += '<button class="plan-option' + (plan && plan.id===pl.id ? " current" : "") + '" type="button" data-plan="' + pl.id + '">' +
+        '<span class="po-main"><span class="po-name">' + pl.name + (plan && plan.id===pl.id ? " · 当前" : "") + '</span>' +
+        '<span class="po-meta">' + pl.range + " · 共 " + total + " 章 · " + pl.days + " 天 · " + perText + '</span></span>' +
+        '<span class="po-go">›</span></button>';
+    });
+    listEl.innerHTML = html;
+    listEl.hidden = false;
+    activeEl.hidden = !plan;
+    Array.prototype.forEach.call(listEl.querySelectorAll("[data-plan]"), function(btn){
+      btn.addEventListener("click", function(){
+        state.plan = {id: btn.getAttribute("data-plan"), start: todayKey};
+        save(); renderPlan(false);
+        toast("已开始「" + planById(state.plan.id).name + "」");
+      });
+    });
+    if(!plan){ todayPlanChapters = []; return; }
+  } else {
+    listEl.hidden = true;
+    activeEl.hidden = false;
   }
-  todayBook = book; todayChapter = chap;
-  document.getElementById("planChapter").textContent = book + " 第 " + chap + " 章";
-  document.getElementById("planNote").textContent = "读完这一章，就点下面的按钮打卡吧";
-  document.getElementById("planBar").style.width = ((idx+1)/260*100).toFixed(1) + "%";
-  document.getElementById("planProgress").textContent = "今年进度 第 " + (idx+1) + " 章";
-})();
+
+  var chapters = planChapters(plan);
+  var total = chapters.length;
+  var start = parseKey(saved.start) || today;
+  var dayIdx = Math.floor((today - start)/86400000);
+  if(dayIdx < 0) dayIdx = 0;
+  var doneToday = !!state.days[todayKey];
+  document.getElementById("planSub").textContent = plan.range + " · 共 " + total + " 章 · " + plan.days + " 天";
+  document.getElementById("planTotal").textContent = "共 " + total + " 章";
+  var chipsEl = document.getElementById("planTodayChapters");
+  var readBtn = document.getElementById("readToday");
+
+  if(dayIdx >= plan.days){
+    todayPlanChapters = [];
+    document.getElementById("planChapter").textContent = plan.name + " · 已完成 🎉";
+    document.getElementById("planNote").textContent = "开始于 " + saved.start + "，已读完全部 " + total + " 章。可以重新开始或更换计划。";
+    chipsEl.innerHTML = "";
+    document.getElementById("planBar").style.width = "100%";
+    document.getElementById("planProgress").textContent = "第 " + plan.days + " / " + plan.days + " 天 · 100%";
+    readBtn.hidden = true;
+    return;
+  }
+  readBtn.hidden = false;
+  var fromIdx = Math.floor(dayIdx*total/plan.days);
+  var toIdx = Math.floor((dayIdx+1)*total/plan.days);
+  todayPlanChapters = chapters.slice(fromIdx, toIdx);
+  document.getElementById("planChapter").textContent = plan.name;
+  document.getElementById("planNote").textContent =
+    "开始于 " + saved.start + " · 第 " + (dayIdx+1) + " / " + plan.days + " 天 · " +
+    (doneToday ? "今日已打卡，计划完成 ✓" : "今日读完后打卡即完成");
+  if(todayPlanChapters.length){
+    chipsEl.innerHTML = todayPlanChapters.map(function(ch, i){
+      return '<button class="today-chip" type="button" data-i="' + i + '">' + BOOKS[ch.b][0] + " 第 " + ch.c + " 章</button>";
+    }).join("");
+    Array.prototype.forEach.call(chipsEl.querySelectorAll("[data-i]"), function(btn){
+      btn.addEventListener("click", function(){
+        var ch = todayPlanChapters[+btn.getAttribute("data-i")];
+        showChapter(ch.b, ch.c);
+      });
+    });
+    readBtn.textContent = "开始阅读今日章节";
+  } else {
+    var next = chapters[toIdx];
+    chipsEl.innerHTML = '<span class="plan-note">今日为休息日，可自由阅读' +
+      (next ? "，下一章是 " + BOOKS[next.b][0] + " 第 " + next.c + " 章" : "") + '</span>';
+    todayPlanChapters = next ? [next] : [];
+    readBtn.textContent = next ? "提前读下一章" : "开始阅读";
+  }
+  document.getElementById("planBar").style.width = (toIdx/total*100).toFixed(1) + "%";
+  document.getElementById("planProgress").textContent =
+    "已排至第 " + toIdx + " 章 · " + Math.round(toIdx/total*100) + "%";
+}
 
 /* ---------- 打卡与统计 ---------- */
 var checkBtn = document.getElementById("checkBtn");
@@ -965,6 +1086,7 @@ function encourage(n){
   return "第一天打卡成功，好的开始！";
 }
 function renderCheckin(){
+  if(typeof BOOKS !== "undefined") renderPlan(false);
   var done = !!state.days[todayKey];
   var s = streak();
   checkBtn.classList.toggle("done", done);
@@ -1388,7 +1510,11 @@ document.getElementById("continueRead").addEventListener("click", function(){
   if(r) showChapter(r.b, r.c); else showChapter(0,1);
 });
 document.getElementById("readToday").addEventListener("click", function(){
-  showChapter(bookIndexByName(todayBook), todayChapter);
+  if(todayPlanChapters.length) showChapter(todayPlanChapters[0].b, todayPlanChapters[0].c);
+});
+document.getElementById("changePlan").addEventListener("click", function(){ renderPlan(true); });
+document.getElementById("restartPlan").addEventListener("click", function(){
+  if(state.plan){ state.plan.start = todayKey; save(); renderPlan(false); toast("计划已从今天重新开始"); }
 });
 document.getElementById("bookSearch").addEventListener("input", function(){
   renderBookList(this.value.trim());
@@ -1421,6 +1547,7 @@ document.getElementById("readerCheckin").addEventListener("click", function(){
 updateContinueBtn();
 renderBookmarks();
 
+renderPlan(false);
 renderCheckin();
 renderCalendar();
 </script>
