@@ -641,12 +641,40 @@
   .today-chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-strong);color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
   .today-chip:hover{transform:translateY(-1px)}
   .today-chip:active{transform:scale(.94)}
+
+  /* ===== fx layer: GSAP/Motion/Disney-12 inspired, pure CSS+JS ===== */
+  @keyframes fxCardIn{0%{opacity:0;transform:translateY(22px) scale(.97)}
+    60%{opacity:1;transform:translateY(-3px) scale(1.005)}
+    80%{transform:translateY(1px) scale(.999)}100%{opacity:1;transform:none}}
+  .page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,.page.fx-in .page-head,.page.fx-in .hint{
+    animation:fxCardIn .65s cubic-bezier(.34,1.4,.5,1) both}
+  .page.fx-in main>*:nth-child(1){animation-delay:.02s}
+  .page.fx-in main>*:nth-child(2){animation-delay:.10s}
+  .page.fx-in main>*:nth-child(3){animation-delay:.18s}
+  .page.fx-in main>*:nth-child(4){animation-delay:.26s}
+  .page.fx-in main>*:nth-child(5){animation-delay:.34s}
+  @keyframes fxCrossBreath{0%,100%{opacity:.42;filter:drop-shadow(0 0 2px rgba(201,168,106,.35))}
+    50%{opacity:.75;filter:drop-shadow(0 0 9px rgba(201,168,106,.85))}}
+  .hero::after{animation:fxCrossBreath 4.5s ease-in-out infinite}
+  @keyframes fxVerseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .verse-text.fx-verse,.verse-ref.fx-verse{animation:fxVerseIn .7s cubic-bezier(.22,1,.36,1) both}
+  .verse-ref.fx-verse{animation-delay:.12s}
+  .spark{box-shadow:0 0 8px rgba(217,180,92,.9),0 0 2px rgba(217,180,92,1)}
+  .tab-slider{transform-origin:left center}
+  @keyframes fxSliderStretch{0%{scale:1 1}35%{scale:1.14 .94}70%{scale:.97 1.03}100%{scale:1 1}}
+  .tabbar.fx-stretch .tab-slider{animation:fxSliderStretch .55s cubic-bezier(.34,1.45,.5,1)}
+  button{transition:transform .22s cubic-bezier(.34,1.8,.64,1)}
+  button:active{transform:scale(.95)}
+  @media (prefers-reduced-motion: reduce){
+    .hero::after,.page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,
+    .verse-text.fx-verse,.verse-ref.fx-verse,.tabbar.fx-stretch .tab-slider{animation:none !important}
+  }
 </style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
 
-<div class="page" id="page-today">
+<div class="page fx-in" id="page-today">
 <header class="hero" id="homeHero">
   <div class="wrap">
     <div class="dateline" id="dateline"></div>
@@ -937,8 +965,10 @@ document.getElementById("greet").textContent =
 var verseIdx = (dayOfYear(today)-1) % VERSES.length;
 var shownIdx = verseIdx;
 function renderVerse(){
-  document.getElementById("verseText").textContent = VERSES[shownIdx][0];
-  document.getElementById("verseRef").textContent = "—— " + VERSES[shownIdx][1];
+  var vt = document.getElementById("verseText"), vr = document.getElementById("verseRef");
+  vt.textContent = VERSES[shownIdx][0];
+  vr.textContent = "—— " + VERSES[shownIdx][1];
+  [vt,vr].forEach(function(el){ el.classList.remove("fx-verse"); void el.offsetWidth; el.classList.add("fx-verse"); });
 }
 renderVerse();
 document.getElementById("anotherVerse").addEventListener("click", function(){
@@ -1196,8 +1226,8 @@ function sparks(anchor){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var r = anchor.getBoundingClientRect();
   var cx = r.left + r.width/2, cy = r.top + r.height/2;
-  var colors = ["#d9b45c","#b98a2f","#e8cd84","#5cc98a"];
-  for(var i=0;i<26;i++){
+  var colors = ["#d9b45c","#c9a86a","#e8cd84","#f2e2b6"];
+  for(var i=0;i<22;i++){
     var s = document.createElement("div");
     s.className = "spark";
     s.style.background = colors[i%colors.length];
@@ -1271,6 +1301,9 @@ function showPage(name){
   }
   var bar = document.querySelector(".tabbar");
   if(bar) bar.style.setProperty("--tab-i", PAGES.indexOf(name));
+  var pg = document.getElementById("page-"+name);
+  if(pg){ pg.classList.remove("fx-in"); void pg.offsetWidth; pg.classList.add("fx-in"); }
+  if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
   window.scrollTo(0,0);
 }
