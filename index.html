@@ -665,9 +665,16 @@
   .tabbar.fx-stretch .tab-slider{animation:fxSliderStretch .55s cubic-bezier(.34,1.45,.5,1)}
   button{transition:transform .22s cubic-bezier(.34,1.8,.64,1)}
   button:active{transform:scale(.95)}
+  @keyframes fxChapterNext{from{opacity:0;transform:translateX(38px)}to{opacity:1;transform:none}}
+  @keyframes fxChapterPrev{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
+  @keyframes fxChapterFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #verses.fx-next{animation:fxChapterNext .45s cubic-bezier(.22,1,.36,1) both}
+  #verses.fx-prev{animation:fxChapterPrev .45s cubic-bezier(.22,1,.36,1) both}
+  #verses.fx-fade{animation:fxChapterFade .4s cubic-bezier(.22,1,.36,1) both}
   @media (prefers-reduced-motion: reduce){
     .hero::after,.page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,
-    .verse-text.fx-verse,.verse-ref.fx-verse,.tabbar.fx-stretch .tab-slider{animation:none !important}
+    .verse-text.fx-verse,.verse-ref.fx-verse,.tabbar.fx-stretch .tab-slider,
+    #verses.fx-next,#verses.fx-prev,#verses.fx-fade{animation:none !important}
   }
 </style>
 </head>
@@ -1151,6 +1158,36 @@ function encourage(n){
   if(n===2)  return "连续 2 天，明天继续哦。";
   return "第一天打卡成功，好的开始！";
 }
+function fxReduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function rollNum(el, to, from){
+  el.dataset.target = to;
+  if(fxReduced() || !window.requestAnimationFrame){ el.textContent = to; return; }
+  var start = (typeof from === "number") ? from : (parseInt(el.textContent,10) || 0);
+  if(start === to){ el.textContent = to; return; }
+  var token = (el._rollToken || 0) + 1; el._rollToken = token;
+  var t0 = null;
+  function step(ts){
+    if(el._rollToken !== token) return;
+    if(t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / 600);
+    var e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(start + (to - start) * e);
+    if(k < 1) requestAnimationFrame(step); else el.textContent = to;
+  }
+  requestAnimationFrame(step);
+}
+function setStat(id, val){
+  var el = document.getElementById(id);
+  var page = document.getElementById("page-checkin");
+  if(page && !page.hidden) rollNum(el, val);
+  else { el.dataset.target = val; el.textContent = val; }
+}
+function rollStatsFromZero(){
+  ["statStreak","statTotal","statMonth"].forEach(function(id){
+    var el = document.getElementById(id);
+    rollNum(el, parseInt(el.dataset.target,10) || 0, 0);
+  });
+}
 function renderCheckin(){
   if(typeof BOOKS !== "undefined") renderPlan(false);
   var done = !!state.days[todayKey];
@@ -1169,11 +1206,11 @@ function renderCheckin(){
       : "读完今日经文和章节，点按钮完成打卡";
   }
   undoBtn.hidden = !done;
-  document.getElementById("statStreak").textContent = s;
-  document.getElementById("statTotal").textContent = Object.keys(state.days).length;
+  setStat("statStreak", s);
+  setStat("statTotal", Object.keys(state.days).length);
   var prefix = todayKey.slice(0,7), m = 0;
   Object.keys(state.days).forEach(function(k){ if(k.indexOf(prefix)===0) m++; });
-  document.getElementById("statMonth").textContent = m;
+  setStat("statMonth", m);
 }
 checkBtn.addEventListener("click", function(){
   if(state.days[todayKey]) return;
@@ -1305,6 +1342,7 @@ function showPage(name){
   if(pg){ pg.classList.remove("fx-in"); void pg.offsetWidth; pg.classList.add("fx-in"); }
   if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
+  if(name==="checkin") rollStatsFromZero();
   window.scrollTo(0,0);
 }
 (function(){
@@ -1416,6 +1454,7 @@ function updateReaderCheckin(){
   var btn = document.getElementById("readerCheckin");
   btn.textContent = state.days[todayKey] ? "✓ 今日已打卡" : "读完了 · 今日打卡";
 }
+var chapterFx = "fade";
 function showChapter(b, c){
   openReader();
   curBook = b; curChapter = c;
@@ -1444,6 +1483,10 @@ function showChapter(b, c){
     }
     var box = document.getElementById("verses");
     box.innerHTML = html || '<div class="reader-empty">这一章暂无经文</div>';
+    box.classList.remove("fx-next","fx-prev","fx-fade");
+    void box.offsetWidth;
+    box.classList.add("fx-" + chapterFx);
+    chapterFx = "fade";
     applyFont();
     if(hit){
       pendingHit = null;
@@ -1595,10 +1638,12 @@ document.getElementById("readerBack").addEventListener("click", function(){
 });
 document.getElementById("toChapters").addEventListener("click", function(){ showChapters(curBook); });
 document.getElementById("prevChapter").addEventListener("click", function(){
+  chapterFx = "prev";
   if(curChapter>1) showChapter(curBook, curChapter-1);
   else if(curBook>0) showChapter(curBook-1, BOOKS[curBook-1][1]);
 });
 document.getElementById("nextChapter").addEventListener("click", function(){
+  chapterFx = "next";
   if(curChapter<BOOKS[curBook][1]) showChapter(curBook, curChapter+1);
   else if(curBook<65) showChapter(curBook+1, 1);
 });
