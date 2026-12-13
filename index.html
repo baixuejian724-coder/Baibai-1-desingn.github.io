@@ -671,10 +671,16 @@
   #verses.fx-next{animation:fxChapterNext .45s cubic-bezier(.22,1,.36,1) both}
   #verses.fx-prev{animation:fxChapterPrev .45s cubic-bezier(.22,1,.36,1) both}
   #verses.fx-fade{animation:fxChapterFade .4s cubic-bezier(.22,1,.36,1) both}
+  @keyframes fxCalPop{0%{opacity:0;transform:scale(.3)}
+    60%{opacity:1;transform:scale(1.18)}
+    80%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+  .cal-day.checked{animation:none}
+  .cal-day.checked.fx-pop{animation:fxCalPop .5s cubic-bezier(.34,1.45,.5,1) both}
   @media (prefers-reduced-motion: reduce){
     .hero::after,.page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,
     .verse-text.fx-verse,.verse-ref.fx-verse,.tabbar.fx-stretch .tab-slider,
-    #verses.fx-next,#verses.fx-prev,#verses.fx-fade{animation:none !important}
+    #verses.fx-next,#verses.fx-prev,#verses.fx-fade,
+    .cal-day.checked.fx-pop{animation:none !important}
   }
 </style>
 </head>
@@ -1227,28 +1233,35 @@ undoBtn.addEventListener("click", function(){
 
 /* ---------- 日历 ---------- */
 var calCursor = new Date(today.getFullYear(), today.getMonth(), 1);
-function renderCalendar(){
+function renderCalendar(animate){
   var y = calCursor.getFullYear(), m = calCursor.getMonth();
   document.getElementById("calTitle").textContent = y + " 年 " + (m+1) + " 月";
   var first = new Date(y, m, 1).getDay();
   var daysInMonth = new Date(y, m+1, 0).getDate();
-  var html = "";
+  var html = "", popIdx = 0;
   for(var i=0;i<7;i++) html += '<div class="cal-dow">周'+WEEK[i]+'</div>';
   for(var e=0;e<first;e++) html += '<div class="cal-day empty"></div>';
   for(var d=1;d<=daysInMonth;d++){
-    var date = new Date(y, m, d), k = keyOf(date), cls = "cal-day";
-    if(state.days[k]) cls += " checked";
+    var date = new Date(y, m, d), k = keyOf(date), cls = "cal-day", style = "";
+    if(state.days[k]){
+      cls += " checked";
+      if(animate && !fxReduced()){
+        cls += " fx-pop";
+        style = ' style="animation-delay:' + Math.min(popIdx*45, 810) + 'ms"';
+        popIdx++;
+      }
+    }
     if(k === todayKey) cls += " today";
     if(date > today) cls += " future";
-    html += '<div class="'+cls+'">'+d+'</div>';
+    html += '<div class="'+cls+'"'+style+'>'+d+'</div>';
   }
   document.getElementById("calGrid").innerHTML = html;
 }
 document.getElementById("calPrev").addEventListener("click", function(){
-  calCursor.setMonth(calCursor.getMonth()-1); renderCalendar();
+  calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(true);
 });
 document.getElementById("calNext").addEventListener("click", function(){
-  calCursor.setMonth(calCursor.getMonth()+1); renderCalendar();
+  calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(true);
 });
 
 /* ---------- 提示与小庆祝 ---------- */
@@ -1343,6 +1356,7 @@ function showPage(name){
   if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
   if(name==="checkin") rollStatsFromZero();
+  if(name==="calendar") renderCalendar(true);
   window.scrollTo(0,0);
 }
 (function(){
