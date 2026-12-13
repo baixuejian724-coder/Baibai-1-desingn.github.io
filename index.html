@@ -676,16 +676,40 @@
     80%{transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
   .cal-day.checked{animation:none}
   .cal-day.checked.fx-pop{animation:fxCalPop .5s cubic-bezier(.34,1.45,.5,1) both}
+  /* dawn light sweep across the top on open / page switch */
+  .fx-dawn{position:fixed;top:0;left:0;right:0;height:210px;z-index:2;
+    pointer-events:none;overflow:hidden;opacity:0;
+    background:linear-gradient(to bottom,rgba(227,195,154,.16),rgba(227,195,154,0) 78%);
+    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);
+    mask-image:linear-gradient(to bottom,#000 55%,transparent)}
+  .fx-dawn::before{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:58%;
+    background:linear-gradient(100deg,transparent 0%,rgba(227,195,154,.30) 38%,
+      rgba(255,246,224,.42) 52%,rgba(227,195,154,.22) 66%,transparent 100%);
+    filter:blur(7px);transform:translateX(-175%) skewX(-12deg);opacity:0}
+  @media (prefers-color-scheme: dark){
+    .fx-dawn{background:linear-gradient(to bottom,rgba(227,195,154,.13),rgba(227,195,154,0) 78%)}
+    .fx-dawn::before{background:linear-gradient(100deg,transparent 0%,rgba(227,195,154,.24) 38%,
+      rgba(255,240,210,.30) 52%,rgba(227,195,154,.16) 66%,transparent 100%)}
+  }
+  @keyframes fxDawnGlow{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
+  @keyframes fxDawnSweep{0%{opacity:0;transform:translateX(-175%) skewX(-12deg)}
+    22%{opacity:1}
+    78%{opacity:1}
+    100%{opacity:0;transform:translateX(285%) skewX(-12deg)}}
+  .fx-dawn.fx-go{animation:fxDawnGlow 1.2s ease-out both}
+  .fx-dawn.fx-go::before{animation:fxDawnSweep 1.2s cubic-bezier(.22,1,.36,1) both}
   @media (prefers-reduced-motion: reduce){
     .hero::after,.page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,
     .verse-text.fx-verse,.verse-ref.fx-verse,.tabbar.fx-stretch .tab-slider,
     #verses.fx-next,#verses.fx-prev,#verses.fx-fade,
-    .cal-day.checked.fx-pop{animation:none !important}
+    .cal-day.checked.fx-pop,.fx-dawn.fx-go,.fx-dawn.fx-go::before{animation:none !important}
+    .fx-dawn{display:none}
   }
 </style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
+<div class="fx-dawn" aria-hidden="true"></div>
 
 <div class="page fx-in" id="page-today">
 <header class="hero" id="homeHero">
@@ -1165,6 +1189,12 @@ function encourage(n){
   return "第一天打卡成功，好的开始！";
 }
 function fxReduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function fxDawn(){
+  if(fxReduced()) return;
+  var d = document.querySelector(".fx-dawn");
+  if(!d) return;
+  d.classList.remove("fx-go"); void d.offsetWidth; d.classList.add("fx-go");
+}
 function rollNum(el, to, from){
   el.dataset.target = to;
   if(fxReduced() || !window.requestAnimationFrame){ el.textContent = to; return; }
@@ -1353,6 +1383,7 @@ function showPage(name){
   if(bar) bar.style.setProperty("--tab-i", PAGES.indexOf(name));
   var pg = document.getElementById("page-"+name);
   if(pg){ pg.classList.remove("fx-in"); void pg.offsetWidth; pg.classList.add("fx-in"); }
+  fxDawn();
   if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
   if(name==="checkin") rollStatsFromZero();
@@ -1678,6 +1709,7 @@ renderBookmarks();
 renderPlan(false);
 renderCheckin();
 renderCalendar();
+fxDawn();
 </script>
 </body>
 </html>
