@@ -735,7 +735,7 @@
     transform:scale(0);opacity:0;pointer-events:none;touch-action:none;
     transition:transform .45s cubic-bezier(.34,1.45,.5,1),opacity .3s,width .35s cubic-bezier(.34,1.3,.5,1),height .35s cubic-bezier(.34,1.3,.5,1)}
   .mini-player.show{transform:scale(1);opacity:1;pointer-events:auto}
-  .mini-player.expanded{width:min(248px,calc(100vw - 28px));height:auto}
+  .mini-player.expanded{width:min(320px,calc(100vw - 28px));height:auto}
   .mini-ball{position:absolute;inset:0;width:52px;height:52px;border-radius:50%;cursor:pointer;
     border:1px solid rgba(191,160,113,.55);color:var(--gold);font-size:20px;
     background:var(--bar-bg);box-shadow:0 10px 28px rgba(43,43,46,.18);
@@ -745,10 +745,17 @@
   .mini-player.expanded .mini-ball{display:none}
   .mini-player.playing .mini-ball{animation:miniPulse 1.6s ease-in-out infinite}
   @keyframes miniPulse{0%,100%{box-shadow:0 10px 28px rgba(43,43,46,.18),0 0 0 0 rgba(191,160,113,.35)}50%{box-shadow:0 10px 28px rgba(43,43,46,.18),0 0 0 9px rgba(191,160,113,0)}}
-  .mini-panel{display:none;padding:13px 15px 12px;border-radius:20px;
+  .mini-panel{padding:13px 15px 12px;border-radius:20px;
     background:var(--bar-bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(43,43,46,.16);
     -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
-  .mini-player.expanded .mini-panel{display:block}
+  /* 收起时不销毁、不display:none：面板缩成1px透明保留在视口内，YouTube iframe继续播放 */
+  .mini-player:not(.expanded) .mini-panel{position:absolute;left:0;top:0;width:1px;height:1px;
+    padding:0;border:none;overflow:hidden;opacity:.01;pointer-events:none;box-shadow:none}
+  .mini-video{display:none;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-bottom:11px}
+  .mini-player.yt .mini-video{display:block}
+  .mini-player:not(.expanded) .mini-video{width:1px;height:1px;margin:0;border-radius:0}
+  .mini-video iframe{display:block;width:100%;height:100%;border:0}
+  .mini-player.yt .mini-bar{display:none}
   .mini-row{display:flex;align-items:center;gap:10px}
   .mini-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
@@ -784,7 +791,7 @@
 
   <section class="card" aria-label="读经计划">
     <h2>读经计划</h2>
-    <p class="sub" id="planSub">选择一个适合你的计划，每天按进度读</p>
+    <p class="sub" id="planSub"></p>
     <div id="planList"></div>
     <div id="planActive" hidden>
       <div class="plan-row">
@@ -819,7 +826,7 @@
 
 <div class="page" id="page-checkin" hidden>
 <main class="wrap">
-  <div class="page-head"><h1>打卡</h1><p>读完今日章节，点按钮完成打卡</p></div>
+  <div class="page-head"><h1>打卡</h1></div>
   <section class="card checkin" aria-label="读经打卡">
     <button class="check-btn" id="checkBtn" type="button"></button>
     <div class="check-msg" id="checkMsg"></div>
@@ -837,7 +844,7 @@
 
 <div class="page" id="page-calendar" hidden>
 <main class="wrap">
-  <div class="page-head"><h1>日历</h1><p>金色圆点是已打卡的日子</p></div>
+  <div class="page-head"><h1>日历</h1></div>
   <section class="card" aria-label="打卡日历">
     <div class="cal-head">
       <h2 id="calTitle"></h2>
@@ -853,7 +860,6 @@
     </div>
   </section>
 
-  <p class="hint">添加到桌面：先删掉桌面上旧的 Muse 图标，<br />再把本页链接粘贴到 <strong>Safari</strong> 打开（不要在 Muse 里面添加），<br />点「分享 → 添加到主屏幕」。添加前预览应显示圣经图标和「圣经打卡」，<br />若预览还是 Muse 图标，说明打开的不是本页链接，请勿添加。<br />打卡记录与阅读位置保存在本机。</p>
 </main>
 </div>
 
@@ -910,28 +916,25 @@
 
 <div class="page" id="page-hymns" hidden>
 <main class="wrap">
-  <div class="page-head"><h1>诗歌</h1><p>上传诗歌音频与歌词，保存在本机，边听边读</p></div>
+  <div class="page-head"><h1>诗歌</h1></div>
 
   <section class="card" aria-label="上传诗歌">
     <h2>上传诗歌</h2>
-    <p class="sub">音频保存在手机本机，不上传到网络</p>
     <div class="hymn-form">
       <label class="hymn-file"><b>选择音频</b><span id="hymnFileName">mp3 / m4a / wav</span>
         <input type="file" id="hymnFile" accept="audio/*,.mp3,.m4a,.wav" /></label>
-      <input class="hymn-input" id="hymnTitle" type="text" placeholder="歌名（不填则用文件名）" aria-label="歌名" />
-      <textarea class="hymn-textarea" id="hymnLyrics" placeholder="歌词（可选，粘贴在这里）" aria-label="歌词"></textarea>
+      <input class="hymn-input" id="hymnTitle" type="text" placeholder="歌名" aria-label="歌名" />
+      <textarea class="hymn-textarea" id="hymnLyrics" placeholder="歌词" aria-label="歌词"></textarea>
       <button class="primary-btn" id="hymnAdd" type="button">保存到诗歌库</button>
     </div>
   </section>
 
   <section class="card" aria-label="诗歌库">
     <h2>诗歌库</h2>
-    <p class="sub">共享诗歌由家人统一添加，全家都能听；自己上传的只保存在本机。</p>
     <p class="sub" id="hymnCount"></p>
     <input class="reader-search" id="hymnSearch" type="search" placeholder="搜索歌名或歌词" aria-label="搜索诗歌" style="margin-top:10px" />
     <div class="hymn-list" id="hymnList"></div>
   </section>
-  <p class="hint">播放时切换到读经页不会中断，<br />悬浮播放器会一直陪着你。</p>
 </main>
 </div>
 
@@ -963,6 +966,7 @@
 <div class="mini-player" id="miniPlayer" aria-label="正在播放">
   <button class="mini-ball" id="miniBall" type="button" aria-label="展开诗歌播放器">♪</button>
   <div class="mini-panel" id="miniPanel">
+    <div class="mini-video" id="miniVideoWrap"><iframe id="miniVideo" title="诗歌官方视频" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe></div>
     <div class="mini-row">
       <div style="flex:1;min-width:0">
         <div class="mini-name" id="miniName"></div>
@@ -1168,7 +1172,7 @@ function renderPlan(showList){
   var plan = saved ? planById(saved.id) : null;
 
   if(!plan || showList){
-    document.getElementById("planSub").textContent = plan ? "点卡片展开详情，确认后再开始" : "选择一个适合你的计划，每天按进度读";
+    document.getElementById("planSub").textContent = "";
     var html = "";
     PLANS.forEach(function(pl){
       var total = planChapters(pl).length;
@@ -1819,7 +1823,7 @@ fxDawn();
 var HYMN_LYRICS_KEY = "bible-hymn-lyrics-v1";
 var hymnAudio = document.getElementById("hymnAudio");
 var hymnItems = [];        /* 本机 {id,title,duration,size,addedAt,lyrics,hasAudio} */
-var hymnSharedItems = [];  /* 共享 {id,title,file,url,lyrics,hasAudio,shared:true}，来自 assets/hymns.json；url为官方链接，无file时新窗口打开 */
+var hymnSharedItems = [];  /* 共享 {id,title,file,url,lyrics,hasAudio,shared:true}，来自 assets/hymns.json；url为官方YouTube链接，无file时APP内嵌播放不跳转 */
 function hymnLoadShared(){
   fetch("assets/hymns.json?t="+Date.now(), {cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -1836,6 +1840,8 @@ function hymnLoadShared(){
 }
 var hymnPlayingId = null;
 var hymnObjectUrl = null;
+var hymnMode = null;       /* null | "audio" | "yt"，本地音频与YouTube互斥 */
+var hymnYtPlaying = false;
 function hymnLyricsMap(){
   try{ return JSON.parse(localStorage.getItem(HYMN_LYRICS_KEY)||"{}"); }catch(e){ return {}; }
 }
@@ -1882,22 +1888,22 @@ function renderHymns(){
   });
   document.getElementById("hymnCount").textContent =
     all.length ? ("共 "+all.length+" 首 · 共享 "+hymnSharedItems.length+" 首 · 我的 "+hymnItems.length+" 首")
-               : "还没有诗歌，先上传一首吧";
+               : "";
   var box = document.getElementById("hymnList");
   if(!list.length){
-    box.innerHTML = '<div class="hymn-empty">'+(q?"没有找到这首诗歌":"暂无诗歌<br />在上方选择音频或粘贴歌词保存")+'</div>';
+    box.innerHTML = '<div class="hymn-empty">'+(q?"无结果":"暂无诗歌")+'</div>';
     return;
   }
   box.innerHTML = list.map(function(it,i){
-    var playing = hymnPlayingId===it.id && !hymnAudio.paused;
+    var playing = hymnPlayingId===it.id && (hymnMode==="yt" ? hymnYtPlaying : !hymnAudio.paused);
     var meta = (it.hasAudio ? ("音频"+(it.duration?" · "+hymnFmt(it.duration):""))
-              : (it.url ? "官方链接" : "歌词"));
+              : (it.url ? "官方视频" : "歌词"));
     var badge = it.shared ? '<span class="hymn-badge">共享</span>' : '<span class="hymn-badge mine">我的</span>';
     return '<div class="hymn-item'+(hymnPlayingId===it.id?" playing":"")+'" style="animation-delay:'+(i*45)+'ms">'
       + (it.hasAudio
           ? '<button class="hymn-play" type="button" data-hymn-play="'+it.id+'" aria-label="播放或暂停">'+(playing?"❚❚":"▶")+'</button>'
           : (it.url
-              ? '<button class="hymn-official" type="button" data-hymn-url="'+it.id+'" aria-label="打开官方播放链接">▶ 官方播放</button>'
+              ? '<button class="hymn-official" type="button" data-hymn-url="'+it.id+'" aria-label="播放">'+(playing?"❚❚ 播放中":"▶ 播放")+'</button>'
               : '<button class="hymn-play" type="button" data-hymn-lyrics="'+it.id+'" aria-label="查看歌词">词</button>'))
       + '<div class="hymn-main"><div class="hymn-name">'+escHtml(it.title)+'</div>'
       + '<div class="hymn-meta">'+badge+meta+'</div>'
@@ -1913,24 +1919,75 @@ function hymnSetMini(title){
   hymnSyncMini();
 }
 function hymnSyncMini(){
-  var playing = !hymnAudio.paused && !hymnAudio.ended;
+  var playing = hymnMode==="yt" ? hymnYtPlaying : (!hymnAudio.paused && !hymnAudio.ended);
   document.getElementById("miniToggle").textContent = playing ? "❚❚" : "▶";
   document.getElementById("miniPlayer").classList.toggle("playing", playing);
+  if(hymnMode==="yt"){
+    document.getElementById("miniTime").textContent = "";
+    return;
+  }
   document.getElementById("miniTime").textContent =
     hymnAudio.duration ? hymnFmt(hymnAudio.currentTime)+" / "+hymnFmt(hymnAudio.duration) : "";
   var fill = document.getElementById("miniBarFill");
   if(fill) fill.style.width = hymnAudio.duration ? (hymnAudio.currentTime/hymnAudio.duration*100)+"%" : "0";
 }
+function hymnClampMini(){
+  var el = document.getElementById("miniPlayer");
+  requestAnimationFrame(function(){
+    var w = Math.min(320, innerWidth-28);
+    var r = el.getBoundingClientRect();
+    if(r.right > innerWidth-4){ el.style.left = Math.max(4, innerWidth-w-4)+"px"; el.style.right = "auto"; }
+    if(r.bottom > innerHeight-90){
+      var h = el.offsetHeight || 260;
+      el.style.top = Math.max(4, innerHeight-90-h)+"px";
+    }
+  });
+}
+function hymnYtId(url){
+  var m = String(url||"").match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : "";
+}
+function hymnStopYt(){
+  var f = document.getElementById("miniVideo");
+  if(f && f.getAttribute("src")){ f.removeAttribute("src"); f.src = "about:blank"; }
+  hymnYtPlaying = false;
+  document.getElementById("miniPlayer").classList.remove("yt");
+  if(hymnMode==="yt") hymnMode = null;
+}
+function hymnStopAudio(){
+  hymnAudio.pause();
+  hymnAudio.removeAttribute("src");
+  hymnAudio.load();
+  if(hymnObjectUrl){ URL.revokeObjectURL(hymnObjectUrl); hymnObjectUrl=null; }
+  if(hymnMode==="audio") hymnMode = null;
+}
+function hymnPlayUrl(item){
+  var vid = hymnYtId(item && item.url);
+  if(!vid){ toast("无法播放"); return; }
+  var el = document.getElementById("miniPlayer");
+  if(hymnMode==="yt" && hymnPlayingId===item.id){
+    el.classList.add("show","expanded"); hymnClampMini(); hymnSyncMini(); return;
+  }
+  hymnStopAudio();                       /* 互斥：停本地音频 */
+  hymnMode = "yt"; hymnPlayingId = item.id; hymnYtPlaying = true;
+  document.getElementById("miniVideo").src =
+    "https://www.youtube.com/embed/"+vid+"?autoplay=1&playsinline=1&enablejsapi=1&rel=0";
+  el.classList.add("yt","expanded");
+  hymnSetMini(item.title);
+  hymnClampMini();
+  renderHymns();
+}
 function hymnPlay(id){
-  if(hymnPlayingId===id && hymnAudio.src){
+  if(hymnMode==="audio" && hymnPlayingId===id && hymnAudio.src){
     if(hymnAudio.paused) hymnAudio.play(); else hymnAudio.pause();
     return;
   }
   var shared = hymnSharedItems.filter(function(x){return x.id===id;})[0];
   if(shared){
     if(!shared.file){ toast("这首只有歌词"); return; }
+    hymnStopYt();                        /* 互斥：销毁iframe停YouTube */
     if(hymnObjectUrl){ URL.revokeObjectURL(hymnObjectUrl); hymnObjectUrl=null; }
-    hymnPlayingId = id;
+    hymnMode = "audio"; hymnPlayingId = id;
     hymnAudio.src = encodeURI(shared.file);
     hymnAudio.play();
     hymnSetMini(shared.title);
@@ -1941,9 +1998,10 @@ function hymnPlay(id){
     var req = db.transaction("songs","readonly").objectStore("songs").get(id);
     req.onsuccess = function(){
       if(!req.result){ toast("音频不存在"); return; }
+      hymnStopYt();                      /* 互斥：销毁iframe停YouTube */
       if(hymnObjectUrl) URL.revokeObjectURL(hymnObjectUrl);
       hymnObjectUrl = URL.createObjectURL(req.result.blob);
-      hymnPlayingId = id;
+      hymnMode = "audio"; hymnPlayingId = id;
       hymnAudio.src = hymnObjectUrl;
       hymnAudio.play();
       hymnSetMini(req.result.title);
@@ -1952,12 +2010,10 @@ function hymnPlay(id){
   });
 }
 function hymnStop(){
-  hymnAudio.pause();
-  hymnAudio.removeAttribute("src");
-  hymnAudio.load();
-  if(hymnObjectUrl){ URL.revokeObjectURL(hymnObjectUrl); hymnObjectUrl=null; }
-  hymnPlayingId = null;
-  document.getElementById("miniPlayer").classList.remove("show","playing","expanded");
+  hymnStopAudio();
+  hymnStopYt();                          /* 关闭才销毁iframe停止 */
+  hymnMode = null; hymnPlayingId = null;
+  document.getElementById("miniPlayer").classList.remove("show","playing","expanded","yt");
   renderHymns();
 }
 hymnAudio.addEventListener("play", function(){ hymnSyncMini(); renderHymns(); });
@@ -1965,7 +2021,27 @@ hymnAudio.addEventListener("pause", function(){ hymnSyncMini(); renderHymns(); }
 hymnAudio.addEventListener("timeupdate", hymnSyncMini);
 hymnAudio.addEventListener("ended", function(){ hymnSyncMini(); renderHymns(); });
 document.getElementById("miniToggle").addEventListener("click", function(){
+  if(hymnMode==="yt"){
+    var f = document.getElementById("miniVideo");
+    if(f.contentWindow) f.contentWindow.postMessage(JSON.stringify(
+      {event:"command", func: hymnYtPlaying ? "pauseVideo" : "playVideo", args:[]}), "*");
+    hymnYtPlaying = !hymnYtPlaying;
+    hymnSyncMini(); renderHymns();
+    return;
+  }
   if(hymnAudio.paused) hymnAudio.play(); else hymnAudio.pause();
+});
+/* 接收YouTube播放状态（在iframe里点暂停/播完也能同步小球与列表） */
+document.getElementById("miniVideo").addEventListener("load", function(){
+  if(hymnMode==="yt" && this.contentWindow)
+    this.contentWindow.postMessage(JSON.stringify({event:"listening", id:"miniVideo"}), "*");
+});
+window.addEventListener("message", function(e){
+  if(hymnMode!=="yt" || !/^https:\/\/(www\.)?youtube\.com$/.test(e.origin)) return;
+  var d; try{ d = typeof e.data==="string" ? JSON.parse(e.data) : e.data; }catch(err){ return; }
+  var st = d && d.info && d.info.playerState;
+  if(st===1 && !hymnYtPlaying){ hymnYtPlaying = true; hymnSyncMini(); renderHymns(); }
+  if((st===2 || st===0) && hymnYtPlaying){ hymnYtPlaying = false; hymnSyncMini(); renderHymns(); }
 });
 document.getElementById("miniClose").addEventListener("click", hymnStop);
 /* 悬浮小球：点开/收起 + 拖动（位置记住），不挡翻页 */
@@ -2012,6 +2088,7 @@ document.getElementById("miniClose").addEventListener("click", hymnStop);
       var r=el.getBoundingClientRect();
       if(r.right>innerWidth-4){ el.style.left=Math.max(4,innerWidth-el.offsetWidth-4)+"px"; el.style.right="auto"; }
       if(r.bottom>innerHeight-90){ el.style.top=Math.max(4,innerHeight-90-el.offsetHeight)+"px"; }
+      hymnClampMini(); setTimeout(hymnClampMini, 400);
     }
     moved=false;
   });
@@ -2022,7 +2099,7 @@ document.getElementById("hymnList").addEventListener("click", function(e){
   var play = t.closest("[data-hymn-play]"), del = t.closest("[data-hymn-del]"), lyr = t.closest("[data-hymn-lyrics]"), off = t.closest("[data-hymn-url]");
   if(off){
     var item = hymnSharedItems.filter(function(x){return x.id===off.getAttribute("data-hymn-url");})[0];
-    if(item && item.url) window.open(item.url, "_blank", "noopener");
+    if(item) hymnPlayUrl(item);          /* APP内嵌播放，不跳转 */
     return;
   }
   if(play){ hymnPlay(play.getAttribute("data-hymn-play")); return; }
