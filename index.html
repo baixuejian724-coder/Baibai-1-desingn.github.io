@@ -726,22 +726,35 @@
   .hymn-lyrics{font-size:13px;line-height:1.8;color:var(--muted);white-space:pre-wrap;margin-top:8px}
   .hymn-del{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
   .hymn-empty{text-align:center;color:var(--muted);padding:28px 0;font-size:13.5px;line-height:1.8}
-  .mini-player{position:fixed;left:50%;transform:translate(-50%,140%);z-index:30;width:min(480px,calc(100% - 40px));
-    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);
-    display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:999px;
-    background:var(--bar-bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(43,43,46,.16);
+  /* 独立悬浮小球：右侧中部，不挡翻页/经文/标签栏，可拖动 */
+  .mini-player{position:fixed;right:14px;top:46%;z-index:30;width:52px;height:52px;
+    transform:scale(0);opacity:0;pointer-events:none;touch-action:none;
+    transition:transform .45s cubic-bezier(.34,1.45,.5,1),opacity .3s,width .35s cubic-bezier(.34,1.3,.5,1),height .35s cubic-bezier(.34,1.3,.5,1)}
+  .mini-player.show{transform:scale(1);opacity:1;pointer-events:auto}
+  .mini-player.expanded{width:min(248px,calc(100vw - 28px));height:auto}
+  .mini-ball{position:absolute;inset:0;width:52px;height:52px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(191,160,113,.55);color:var(--gold);font-size:20px;
+    background:var(--bar-bg);box-shadow:0 10px 28px rgba(43,43,46,.18);
     -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-    transition:transform .5s cubic-bezier(.34,1.35,.5,1)}
-  .mini-player.show{transform:translate(-50%,0)}
-  .mini-note{color:var(--gold);font-size:16px;flex:0 0 auto}
-  .mini-player.playing .mini-note{animation:miniPulse 1.6s ease-in-out infinite}
-  @keyframes miniPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.18);opacity:1}}
+    display:flex;align-items:center;justify-content:center;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .mini-ball:active{transform:scale(.9)}
+  .mini-player.expanded .mini-ball{display:none}
+  .mini-player.playing .mini-ball{animation:miniPulse 1.6s ease-in-out infinite}
+  @keyframes miniPulse{0%,100%{box-shadow:0 10px 28px rgba(43,43,46,.18),0 0 0 0 rgba(191,160,113,.35)}50%{box-shadow:0 10px 28px rgba(43,43,46,.18),0 0 0 9px rgba(191,160,113,0)}}
+  .mini-panel{display:none;padding:13px 15px 12px;border-radius:20px;
+    background:var(--bar-bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(43,43,46,.16);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+  .mini-player.expanded .mini-panel{display:block}
+  .mini-row{display:flex;align-items:center;gap:10px}
   .mini-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mini-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
-  .mini-btn{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(191,160,113,.5);background:none;color:var(--gold);font-size:13px;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .mini-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+  .mini-bar{height:3px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden}
+  .mini-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d8c49a,var(--gold))}
+  .mini-btn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(191,160,113,.5);background:none;color:var(--gold);font-size:13px;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
   .mini-btn:active{transform:scale(.9)}
   .mini-close{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:15px;cursor:pointer;padding:4px}
-  @media (prefers-reduced-motion: reduce){.hymn-item,.mini-player.playing .mini-note{animation:none !important}}
+  .mini-collapse{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:13px;cursor:pointer;padding:4px}
+  @media (prefers-reduced-motion: reduce){.hymn-item,.mini-player.playing .mini-ball{animation:none !important}.mini-player{transition:none}}
 </style>
 </head>
 <body>
@@ -943,11 +956,19 @@
 
 <div class="toast" id="toast"></div>
 <div class="mini-player" id="miniPlayer" aria-label="正在播放">
-  <span class="mini-note" aria-hidden="true">♪</span>
-  <span class="mini-name" id="miniName"></span>
-  <span class="mini-time" id="miniTime"></span>
-  <button class="mini-btn" id="miniToggle" type="button" aria-label="播放或暂停">❚❚</button>
-  <button class="mini-close" id="miniClose" type="button" aria-label="关闭播放器">✕</button>
+  <button class="mini-ball" id="miniBall" type="button" aria-label="展开诗歌播放器">♪</button>
+  <div class="mini-panel" id="miniPanel">
+    <div class="mini-row">
+      <div style="flex:1;min-width:0">
+        <div class="mini-name" id="miniName"></div>
+        <div class="mini-time" id="miniTime"></div>
+      </div>
+      <button class="mini-btn" id="miniToggle" type="button" aria-label="播放或暂停">❚❚</button>
+      <button class="mini-collapse" id="miniCollapse" type="button" aria-label="收起播放器">▾</button>
+      <button class="mini-close" id="miniClose" type="button" aria-label="关闭播放器">✕</button>
+    </div>
+    <div class="mini-bar"><i id="miniBarFill"></i></div>
+  </div>
 </div>
 <audio id="hymnAudio" preload="metadata"></audio>
 
@@ -1871,6 +1892,8 @@ function hymnSyncMini(){
   document.getElementById("miniPlayer").classList.toggle("playing", playing);
   document.getElementById("miniTime").textContent =
     hymnAudio.duration ? hymnFmt(hymnAudio.currentTime)+" / "+hymnFmt(hymnAudio.duration) : "";
+  var fill = document.getElementById("miniBarFill");
+  if(fill) fill.style.width = hymnAudio.duration ? (hymnAudio.currentTime/hymnAudio.duration*100)+"%" : "0";
 }
 function hymnPlay(id){
   if(hymnPlayingId===id && hymnAudio.src){
@@ -1897,7 +1920,7 @@ function hymnStop(){
   hymnAudio.load();
   if(hymnObjectUrl){ URL.revokeObjectURL(hymnObjectUrl); hymnObjectUrl=null; }
   hymnPlayingId = null;
-  document.getElementById("miniPlayer").classList.remove("show","playing");
+  document.getElementById("miniPlayer").classList.remove("show","playing","expanded");
   renderHymns();
 }
 hymnAudio.addEventListener("play", function(){ hymnSyncMini(); renderHymns(); });
@@ -1908,6 +1931,55 @@ document.getElementById("miniToggle").addEventListener("click", function(){
   if(hymnAudio.paused) hymnAudio.play(); else hymnAudio.pause();
 });
 document.getElementById("miniClose").addEventListener("click", hymnStop);
+/* 悬浮小球：点开/收起 + 拖动（位置记住），不挡翻页 */
+(function(){
+  var el = document.getElementById("miniPlayer");
+  var ball = document.getElementById("miniBall");
+  try{
+    var saved = JSON.parse(localStorage.getItem("bible-mini-pos")||"null");
+    if(saved && typeof saved.x==="number"){
+      el.style.left = Math.min(saved.x, innerWidth-60)+"px";
+      el.style.top = Math.min(saved.y, innerHeight-140)+"px";
+      el.style.right = "auto";
+    }
+  }catch(e){}
+  var sx=0, sy=0, ox=0, oy=0, dragging=false, moved=false;
+  el.addEventListener("pointerdown", function(e){
+    if(e.target.closest("button") && e.target!==ball) return;
+    var r = el.getBoundingClientRect();
+    sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; dragging=true; moved=false;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    var dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>7) moved=true;
+    if(!moved) return;
+    var w=el.offsetWidth, h=el.offsetHeight;
+    var x=Math.max(4,Math.min(innerWidth-w-4,ox+dx));
+    var y=Math.max(4,Math.min(innerHeight-h-4,oy+dy));
+    el.style.left=x+"px"; el.style.top=y+"px"; el.style.right="auto";
+  });
+  el.addEventListener("pointerup", function(e){
+    if(!dragging) return;
+    dragging=false;
+    if(moved){
+      var r=el.getBoundingClientRect();
+      try{ localStorage.setItem("bible-mini-pos", JSON.stringify({x:r.left,y:r.top})); }catch(err){}
+      e.preventDefault();
+    }
+  });
+  ball.addEventListener("click", function(){
+    if(!moved){
+      el.classList.add("expanded");
+      var r=el.getBoundingClientRect();
+      if(r.right>innerWidth-4){ el.style.left=Math.max(4,innerWidth-el.offsetWidth-4)+"px"; el.style.right="auto"; }
+      if(r.bottom>innerHeight-90){ el.style.top=Math.max(4,innerHeight-90-el.offsetHeight)+"px"; }
+    }
+    moved=false;
+  });
+  document.getElementById("miniCollapse").addEventListener("click", function(){ el.classList.remove("expanded"); });
+})();
 document.getElementById("hymnList").addEventListener("click", function(e){
   var t = e.target;
   var play = t.closest("[data-hymn-play]"), del = t.closest("[data-hymn-del]"), lyr = t.closest("[data-hymn-lyrics]");
