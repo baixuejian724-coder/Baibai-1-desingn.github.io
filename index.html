@@ -723,6 +723,8 @@
   .hymn-main{flex:1;min-width:0}
   .hymn-name{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hymn-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .hymn-badge{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid rgba(191,160,113,.55);color:var(--gold);font-size:10.5px;line-height:1.6;margin-right:6px;vertical-align:1px}
+  .hymn-badge.mine{border-color:var(--line);color:var(--muted)}
   .hymn-lyrics{font-size:13px;line-height:1.8;color:var(--muted);white-space:pre-wrap;margin-top:8px}
   .hymn-del{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
   .hymn-empty{text-align:center;color:var(--muted);padding:28px 0;font-size:13.5px;line-height:1.8}
@@ -920,8 +922,9 @@
     </div>
   </section>
 
-  <section class="card" aria-label="我的诗歌">
-    <h2>我的诗歌</h2>
+  <section class="card" aria-label="诗歌库">
+    <h2>诗歌库</h2>
+    <p class="sub">共享诗歌由家人统一添加，全家都能听；自己上传的只保存在本机。</p>
     <p class="sub" id="hymnCount"></p>
     <input class="reader-search" id="hymnSearch" type="search" placeholder="搜索歌名或歌词" aria-label="搜索诗歌" style="margin-top:10px" />
     <div class="hymn-list" id="hymnList"></div>
@@ -1486,7 +1489,7 @@ function showPage(name){
   if(name==="read") renderBookmarks();
   if(name==="checkin") rollStatsFromZero();
   if(name==="calendar") renderCalendar(true);
-  if(name==="hymns") renderHymns();
+  if(name==="hymns"){ renderHymns(); hymnLoadShared(); }
   window.scrollTo(0,0);
 }
 (function(){
@@ -1813,7 +1816,21 @@ fxDawn();
 /* ---------- 诗歌库：音频 IndexedDB + 歌词 localStorage ---------- */
 var HYMN_LYRICS_KEY = "bible-hymn-lyrics-v1";
 var hymnAudio = document.getElementById("hymnAudio");
-var hymnItems = [];        /* {id,title,duration,size,addedAt,lyrics,hasAudio} */
+var hymnItems = [];        /* 本机 {id,title,duration,size,addedAt,lyrics,hasAudio} */
+var hymnSharedItems = [];  /* 共享 {id,title,file,lyrics,hasAudio,shared:true}，来自 assets/hymns.json */
+function hymnLoadShared(){
+  fetch("assets/hymns.json?t="+Date.now(), {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(arr){
+      if(!Array.isArray(arr)) return;
+      hymnSharedItems = arr.filter(function(x){ return x && (x.title||x.file); }).map(function(x,i){
+        return {id:"shared-"+i, title:x.title||"未命名诗歌", file:x.file||"", lyrics:x.lyrics||"",
+                duration:(typeof x.duration==="number"?x.duration:null), hasAudio:!!x.file, shared:true};
+      });
+      renderHymns();
+    })
+    .catch(function(){ /* 网络失败静默，只显示本机诗歌 */ });
+}
 var hymnPlayingId = null;
 var hymnObjectUrl = null;
 function hymnLyricsMap(){
@@ -1856,11 +1873,13 @@ function hymnLoad(){
 }
 function renderHymns(){
   var q = document.getElementById("hymnSearch").value.trim();
-  var list = hymnItems.filter(function(it){
+  var all = hymnSharedItems.concat(hymnItems);
+  var list = all.filter(function(it){
     return !q || it.title.indexOf(q)>-1 || (it.lyrics&&it.lyrics.indexOf(q)>-1);
   });
   document.getElementById("hymnCount").textContent =
-    hymnItems.length ? ("共 "+hymnItems.length+" 首 · 保存在本机") : "还没有诗歌，先上传一首吧";
+    all.length ? ("共 "+all.length+" 首 · 共享 "+hymnSharedItems.length+" 首 · 我的 "+hymnItems.length+" 首")
+               : "还没有诗歌，先上传一首吧";
   var box = document.getElementById("hymnList");
   if(!list.length){
     box.innerHTML = '<div class="hymn-empty">'+(q?"没有找到这首诗歌":"暂无诗歌<br />在上方选择音频或粘贴歌词保存")+'</div>';
@@ -1868,17 +1887,18 @@ function renderHymns(){
   }
   box.innerHTML = list.map(function(it,i){
     var playing = hymnPlayingId===it.id && !hymnAudio.paused;
-    var meta = it.hasAudio ? ("音频 · "+hymnFmt(it.duration)) : "歌词";
+    var meta = (it.hasAudio ? ("音频"+(it.duration?" · "+hymnFmt(it.duration):"")) : "歌词");
+    var badge = it.shared ? '<span class="hymn-badge">共享</span>' : '<span class="hymn-badge mine">我的</span>';
     return '<div class="hymn-item'+(hymnPlayingId===it.id?" playing":"")+'" style="animation-delay:'+(i*45)+'ms">'
       + (it.hasAudio
           ? '<button class="hymn-play" type="button" data-hymn-play="'+it.id+'" aria-label="播放或暂停">'+(playing?"❚❚":"▶")+'</button>'
           : '<button class="hymn-play" type="button" data-hymn-lyrics="'+it.id+'" aria-label="查看歌词">词</button>')
       + '<div class="hymn-main"><div class="hymn-name">'+escHtml(it.title)+'</div>'
-      + '<div class="hymn-meta">'+meta+'</div>'
+      + '<div class="hymn-meta">'+badge+meta+'</div>'
       + (it.lyrics ? '<div class="hymn-lyrics" id="lyr-'+it.id+'" hidden>'+escHtml(it.lyrics)+'</div>' : '')
       + '</div>'
       + (it.hasAudio && it.lyrics ? '<button class="hymn-del" type="button" data-hymn-lyrics="'+it.id+'" aria-label="歌词">词</button>' : '')
-      + '<button class="hymn-del" type="button" data-hymn-del="'+it.id+'" aria-label="删除">✕</button></div>';
+      + (it.shared ? '' : '<button class="hymn-del" type="button" data-hymn-del="'+it.id+'" aria-label="删除">✕</button>')+'</div>';
   }).join("");
 }
 function hymnSetMini(title){
@@ -1898,6 +1918,17 @@ function hymnSyncMini(){
 function hymnPlay(id){
   if(hymnPlayingId===id && hymnAudio.src){
     if(hymnAudio.paused) hymnAudio.play(); else hymnAudio.pause();
+    return;
+  }
+  var shared = hymnSharedItems.filter(function(x){return x.id===id;})[0];
+  if(shared){
+    if(!shared.file){ toast("这首只有歌词"); return; }
+    if(hymnObjectUrl){ URL.revokeObjectURL(hymnObjectUrl); hymnObjectUrl=null; }
+    hymnPlayingId = id;
+    hymnAudio.src = encodeURI(shared.file);
+    hymnAudio.play();
+    hymnSetMini(shared.title);
+    renderHymns();
     return;
   }
   hymnDB(function(db){
