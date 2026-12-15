@@ -757,6 +757,38 @@
   .mini-close{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:15px;cursor:pointer;padding:4px}
   .mini-collapse{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:13px;cursor:pointer;padding:4px}
   @media (prefers-reduced-motion: reduce){.hymn-item,.mini-player.playing .mini-ball{animation:none !important}.mini-player{transition:none}}
+
+  /* ===== 单独会主笔记 ===== */
+  .tabbar{grid-template-columns:repeat(6,1fr)}
+  .tab-slider{width:calc((100% - 14px - 20px)/6)}
+  .tab{font-size:10.5px}
+  .tab svg{width:21px;height:21px}
+  .note-paper{padding:22px 20px 16px}
+  .note-title{text-align:center;font-size:19px;font-weight:600;letter-spacing:.14em;margin:2px 0 4px}
+  .note-rule{width:26px;height:1px;background:var(--gold);opacity:.65;margin:10px auto 18px}
+  .note-top{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+  .note-field{margin-bottom:15px}
+  .note-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin-bottom:2px}
+  .note-field label b{color:var(--gold);font-weight:600;margin-right:7px}
+  .note-input,.note-area{width:100%;box-sizing:border-box;border:none;border-bottom:1px solid var(--line);
+    background:transparent;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.75;
+    padding:5px 2px 7px;outline:none;border-radius:0}
+  .note-area{resize:none;overflow:hidden;min-height:38px}
+  .note-input:focus,.note-area:focus{border-bottom-color:rgba(191,160,113,.75)}
+  .note-foot{text-align:right;font-size:11px;color:var(--faint);letter-spacing:.08em;margin-top:6px}
+  .note-actions{display:flex;gap:9px;margin-top:14px}
+  .note-actions .primary-btn{flex:1}
+  .note-actions .ghost-btn{flex:0 0 auto}
+  .note-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .note-item{display:flex;align-items:center;gap:10px;padding:13px 15px;border:1px solid var(--line);
+    border-radius:18px;background:var(--card-strong);animation:fxCardIn .55s cubic-bezier(.34,1.4,.5,1) both}
+  .note-item-main{flex:1;min-width:0;background:none;border:none;text-align:left;font-family:inherit;
+    color:var(--ink);cursor:pointer;padding:0}
+  .note-item-date{font-size:14.5px;font-weight:600}
+  .note-item-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note-del{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
+  .note-empty{text-align:center;color:var(--muted);padding:24px 0;font-size:13.5px}
+  @media (prefers-reduced-motion: reduce){.note-item{animation:none !important}}
 </style>
 </head>
 <body>
@@ -929,6 +961,43 @@
 </main>
 </div>
 
+
+<div class="page" id="page-notes" hidden>
+<main class="wrap">
+  <div class="page-head"><h1>笔记</h1></div>
+
+  <section class="card note-paper" aria-label="单独会主笔记">
+    <div class="note-title">单独会主笔记</div>
+    <div class="note-rule"></div>
+    <div class="note-top">
+      <div class="note-field"><label for="note-date">日期</label><input class="note-input" id="note-date" type="date" data-note="date" /></div>
+      <div class="note-field"><label for="note-scripture">经文</label><input class="note-input" id="note-scripture" type="text" data-note="scripture" /></div>
+    </div>
+      <div class="note-field"><label for="note-light">亮光经文</label><textarea class="note-area" id="note-light" rows="1" data-note="light"></textarea></div>
+      <div class="note-field"><label for="note-aboutGod"><b>1</b>关于神</label><textarea class="note-area" id="note-aboutGod" rows="1" data-note="aboutGod"></textarea></div>
+      <div class="note-field"><label for="note-aboutMe"><b>2</b>关于我</label><textarea class="note-area" id="note-aboutMe" rows="1" data-note="aboutMe"></textarea></div>
+      <div class="note-field"><label for="note-sin"><b>3</b>罪恶</label><textarea class="note-area" id="note-sin" rows="1" data-note="sin"></textarea></div>
+      <div class="note-field"><label for="note-promise"><b>4</b>应许</label><textarea class="note-area" id="note-promise" rows="1" data-note="promise"></textarea></div>
+      <div class="note-field"><label for="note-command"><b>5</b>命令</label><textarea class="note-area" id="note-command" rows="1" data-note="command"></textarea></div>
+      <div class="note-field"><label for="note-example"><b>6</b>榜样</label><textarea class="note-area" id="note-example" rows="1" data-note="example"></textarea></div>
+      <div class="note-field"><label for="note-confess"><b>7</b>认罪</label><textarea class="note-area" id="note-confess" rows="1" data-note="confess"></textarea></div>
+      <div class="note-field"><label for="note-attitude"><b>8</b>态度</label><textarea class="note-area" id="note-attitude" rows="1" data-note="attitude"></textarea></div>
+      <div class="note-field"><label for="note-thanks"><b>9</b>感谢</label><textarea class="note-area" id="note-thanks" rows="1" data-note="thanks"></textarea></div>
+      <div class="note-field"><label for="note-prayer"><b>10</b>祈求</label><textarea class="note-area" id="note-prayer" rows="1" data-note="prayer"></textarea></div>
+    <div class="note-foot">Quiet Time with God</div>
+    <div class="note-actions">
+      <button class="primary-btn" id="noteSave" type="button">保存</button>
+      <button class="ghost-btn" id="noteNew" type="button">新建</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="笔记历史">
+    <h2>历史笔记</h2>
+    <div class="note-list" id="noteList"></div>
+  </section>
+</main>
+</div>
+
 <nav class="tabbar" aria-label="主导航">
   <span class="tab-slider" aria-hidden="true"></span>
   <button class="tab active" type="button" data-page="today" aria-label="今日">
@@ -942,6 +1011,10 @@
   <button class="tab" type="button" data-page="hymns" aria-label="诗歌">
     <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
     <span>诗歌</span>
+  </button>
+  <button class="tab" type="button" data-page="notes" aria-label="笔记">
+    <svg viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h4"/></svg>
+    <span>笔记</span>
   </button>
   <button class="tab" type="button" data-page="checkin" aria-label="打卡">
     <svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>
@@ -1465,7 +1538,7 @@ function setReaderMode(mode, title){
   document.getElementById("fontUp").style.visibility = mode==="text" ? "visible" : "hidden";
   window.scrollTo(0,0);
 }
-var PAGES = ["today","read","hymns","checkin","calendar"];
+var PAGES = ["today","read","hymns","notes","checkin","calendar"];
 var curPage = "today";
 function showPage(name){
   curPage = name;
@@ -1486,6 +1559,7 @@ function showPage(name){
   if(name==="checkin") rollStatsFromZero();
   if(name==="calendar") renderCalendar(true);
   if(name==="hymns"){ renderHymns(); hymnLoadShared(); }
+  if(name==="notes"){ noteRenderList(); noteAutosizeAll(); }
   window.scrollTo(0,0);
 }
 (function(){
@@ -1515,7 +1589,7 @@ function showPage(name){
     var dx = e.touches[0].clientX - startX;
     if(Math.abs(dx) < 6) return;
     bar.classList.add("dragging");
-    var pos = Math.max(0, Math.min(4, startI + dx/tabW));
+    var pos = Math.max(0, Math.min(5, startI + dx/tabW));
     slider.style.transform = "translateX(" + (pos*tabW) + "px)";
   }, {passive:true});
   function endSwipe(e){
@@ -1526,10 +1600,10 @@ function showPage(name){
     slider.style.transform = "";
     if(Math.abs(dx) >= 36){
       suppressClick = true;
-      var next = Math.max(0, Math.min(4, startI + (dx>0 ? 1 : -1)));
+      var next = Math.max(0, Math.min(5, startI + (dx>0 ? 1 : -1)));
       /* drag right -> next tab, drag left -> previous tab */
       if(Math.abs(dx) >= tabW*1.4)
-        next = Math.max(0, Math.min(3, Math.round(startI + dx/tabW)));
+        next = Math.max(0, Math.min(5, Math.round(startI + dx/tabW)));
       go(PAGES[next]);
     }
   }
@@ -2093,6 +2167,152 @@ document.getElementById("hymnAdd").addEventListener("click", function(){
     });
   }
 });
+
+/* ---------- 单独会主笔记：localStorage 多篇存档 + 草稿自动保存 ---------- */
+var NOTE_KEY = "bible-quiet-notes-v1";
+var NOTE_DRAFT_KEY = "bible-quiet-note-draft-v1";
+var NOTE_FIELDS = ["date","scripture","light","aboutGod","aboutMe","sin","promise","command","example","confess","attitude","thanks","prayer"];
+var noteEditingId = null;
+function noteToday(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function noteLoadAll(){
+  try{
+    var v = JSON.parse(localStorage.getItem(NOTE_KEY)||"[]");
+    return Array.isArray(v) ? v : [];
+  }catch(e){ return []; }
+}
+function noteSaveAll(list){
+  try{ localStorage.setItem(NOTE_KEY, JSON.stringify(list)); return true; }
+  catch(e){ return false; }
+}
+function noteCollect(){
+  var o = {};
+  NOTE_FIELDS.forEach(function(k){
+    var el = document.querySelector('[data-note="'+k+'"]');
+    o[k] = el ? el.value : "";
+  });
+  return o;
+}
+function noteFill(o){
+  NOTE_FIELDS.forEach(function(k){
+    var el = document.querySelector('[data-note="'+k+'"]');
+    if(el) el.value = (o && o[k]) || "";
+  });
+  noteAutosizeAll();
+}
+function noteAutosize(el){
+  if(!el || el.tagName!=="TEXTAREA") return;
+  el.style.height = "auto";
+  el.style.height = Math.max(38, el.scrollHeight) + "px";
+}
+function noteAutosizeAll(){
+  var areas = document.querySelectorAll(".note-area");
+  for(var i=0;i<areas.length;i++) noteAutosize(areas[i]);
+}
+function noteSaveDraft(){
+  try{
+    localStorage.setItem(NOTE_DRAFT_KEY, JSON.stringify({id:noteEditingId, data:noteCollect(), at:Date.now()}));
+  }catch(e){}
+}
+function noteClearDraft(){
+  try{ localStorage.removeItem(NOTE_DRAFT_KEY); }catch(e){}
+}
+function noteHasContent(o){
+  return NOTE_FIELDS.some(function(k){ return k!=="date" && (o[k]||"").trim(); });
+}
+function noteRenderList(){
+  var list = noteLoadAll().slice().sort(function(a,b){
+    return (b.date||"").localeCompare(a.date||"") || (b.updatedAt||0)-(a.updatedAt||0);
+  });
+  var box = document.getElementById("noteList");
+  if(!list.length){ box.innerHTML = '<div class="note-empty">暂无笔记</div>'; return; }
+  box.innerHTML = list.map(function(n){
+    var sub = (n.scripture||"").trim() || (n.light||"").trim() || "";
+    return '<div class="note-item"><button class="note-item-main" type="button" data-note-open="'+n.id+'">'
+      + '<div class="note-item-date">'+escHtml(n.date||"")+'</div>'
+      + (sub ? '<div class="note-item-sub">'+escHtml(sub)+'</div>' : '')
+      + '</button><button class="note-del" type="button" data-note-del="'+n.id+'" aria-label="删除">✕</button></div>';
+  }).join("");
+  var opens = box.querySelectorAll("[data-note-open]");
+  for(var i=0;i<opens.length;i++) opens[i].addEventListener("click", function(){
+    noteOpen(this.getAttribute("data-note-open"));
+  });
+  var dels = box.querySelectorAll("[data-note-del]");
+  for(var j=0;j<dels.length;j++) dels[j].addEventListener("click", function(){
+    noteDelete(this.getAttribute("data-note-del"));
+  });
+}
+function noteOpen(id){
+  var n = noteLoadAll().filter(function(x){ return x.id===id; })[0];
+  if(!n) return;
+  noteEditingId = id;
+  noteFill(n);
+  noteSaveDraft();
+  window.scrollTo(0,0);
+}
+function noteNew(){
+  noteEditingId = null;
+  noteFill({date:noteToday()});
+  noteSaveDraft();
+  window.scrollTo(0,0);
+}
+function noteDelete(id){
+  var n = noteLoadAll().filter(function(x){ return x.id===id; })[0];
+  if(!n) return;
+  if(!confirm("删除 "+(n.date||"")+" 的笔记？")) return;
+  noteSaveAll(noteLoadAll().filter(function(x){ return x.id!==id; }));
+  if(noteEditingId===id) noteNew();
+  noteRenderList();
+  toast("已删除");
+}
+(function(){
+  var inputs = document.querySelectorAll("[data-note]");
+  for(var i=0;i<inputs.length;i++){
+    inputs[i].addEventListener("input", function(){
+      noteAutosize(this);
+      noteSaveDraft();
+    });
+  }
+  document.getElementById("noteSave").addEventListener("click", function(){
+    var data = noteCollect();
+    if(!data.date) data.date = noteToday();
+    if(!noteHasContent(data)){ toast("先写一点内容"); return; }
+    var list = noteLoadAll();
+    if(noteEditingId){
+      var found = false;
+      list = list.map(function(n){
+        if(n.id===noteEditingId){ found = true; return Object.assign({}, n, data, {updatedAt:Date.now()}); }
+        return n;
+      });
+      if(!found) noteEditingId = null;
+    }
+    if(!noteEditingId){
+      noteEditingId = "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      list.push(Object.assign({id:noteEditingId, createdAt:Date.now(), updatedAt:Date.now()}, data));
+    }
+    if(!noteSaveAll(list)){ toast("保存失败，可能是空间不足"); return; }
+    noteClearDraft();
+    noteRenderList();
+    toast("笔记已保存");
+  });
+  document.getElementById("noteNew").addEventListener("click", noteNew);
+  /* 恢复草稿：写到一半关掉也不丢 */
+  var restored = false;
+  try{
+    var draft = JSON.parse(localStorage.getItem(NOTE_DRAFT_KEY)||"null");
+    if(draft && draft.data && noteHasContent(draft.data)){
+      noteEditingId = draft.id || null;
+      noteFill(draft.data);
+      restored = true;
+    }
+  }catch(e){}
+  if(!restored) noteFill({date:noteToday()});
+  noteRenderList();
+})();
+
 hymnLoad();
 </script>
 </body>
