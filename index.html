@@ -816,6 +816,99 @@
     border-top:1px solid var(--line);background:var(--card)}
   body.note-sheet-open #reader{padding-bottom:calc(var(--sheet-h,30vh) + 110px)}
   @media (prefers-reduced-motion: reduce){.note-sheet{transition:none}}
+
+  /* ===== design pass 2026-12-15: unslop audit + Hallmark floor + Emil motion + UX Pro Max =====
+     Direction kept: quiet ink on warm paper, pale-gold thin cross as the one signature,
+     color only as a whisper. Fixes only what the audit named. */
+  :root{
+    --muted:rgba(43,43,46,.66); --faint:rgba(43,43,46,.52);
+    --gold-ink:#87683a; /* gold dark enough for text/icons (contrast), --gold stays decorative */
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-spring:cubic-bezier(.34,1.35,.5,1); /* elastic, less overshoot than 1.8 */
+    --spring:var(--ease-spring);
+    --r-card:20px; --r-hero:24px; --r-control:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--muted:rgba(236,234,230,.68);--faint:rgba(236,234,230,.54);--gold-ink:#d8c49a}
+  }
+  html,body{overflow-x:clip}
+  body{min-height:100dvh;line-break:strict}
+  h1,h2,.greet,.chapter-head,.note-title{text-wrap:balance}
+  .stat .num,.cal-day,.mini-time,.bar-note{font-variant-numeric:tabular-nums}
+
+  /* spacing on a 4pt rhythm; one radius per nesting level */
+  .card{border-radius:var(--r-card);padding:20px;margin-top:16px}
+  .hero{border-radius:var(--r-hero)}
+  .stats{border-radius:var(--r-card);margin-top:16px}
+  .book-grid,.chapter-grid{gap:8px}
+  .hymn-list,.note-list,.bm-list,.search-results{gap:8px}
+  .hymn-item,.note-item{padding:12px 16px;border-radius:16px}
+  .reader-bar{border-radius:20px}
+  .tabbar{border-radius:26px}
+  .hymn-input,.hymn-textarea,.hymn-file{border-radius:var(--r-control)}
+
+  /* de-slop: no emoji decoration, quieter label tracking, gold text uses --gold-ink */
+  .verse-ref::after{content:none}
+  .verse-label{letter-spacing:.18em}
+  .tab{color:var(--muted)}
+  .hymn-play,.mini-btn,.mini-ball{color:var(--gold-ink)}
+  .hymn-badge{color:var(--gold-ink)}
+  .plan-option .po-go,.hymn-file b{color:var(--gold-ink)}
+  .note-field label b{color:var(--gold-ink)}
+
+  /* touch targets >=44px (visual size stays small where the design is small) */
+  .ghost-btn{min-height:44px}
+  .undo{min-height:44px}
+  .bar-btn{min-width:44px;height:44px}
+  .cal-nav button{width:44px;height:44px}
+  .bm-del{width:44px;height:44px}
+  .hymn-play{width:44px;height:44px}
+  .hymn-del,.note-del{width:44px;height:44px;padding:0}
+  .mini-btn{width:44px;height:44px}
+  .mini-close,.mini-collapse{width:44px;height:44px;padding:0}
+  #noteSheetClose{width:44px;height:44px}
+  .po-start{min-height:44px}
+  .today-chip{min-height:44px}
+  .hymn-file{min-height:48px}
+  .verse{padding:10px 0}
+
+  /* focus visible on every interactive element, instantly */
+  :focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+  .reader-search:focus,.hymn-input:focus,.hymn-textarea:focus{
+    border-color:rgba(135,104,58,.65);box-shadow:0 0 0 3px var(--accent-soft)}
+  .note-input:focus,.note-area:focus{border-bottom-color:var(--gold-ink)}
+
+  /* motion: named properties only, press feedback fast, no will-change on everything */
+  button{will-change:auto;transition:transform .28s var(--ease-spring),
+    background-color .2s var(--ease-out),color .2s var(--ease-out),
+    border-color .2s var(--ease-out),box-shadow .2s var(--ease-out),opacity .2s var(--ease-out)}
+  button:active{transform:scale(.97);transition-duration:.1s}
+  .page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,.page.fx-in .page-head,.page.fx-in .hint{
+    animation-duration:.5s}
+  .page.fx-in main>*:nth-child(2){animation-delay:.06s}
+  .page.fx-in main>*:nth-child(3){animation-delay:.12s}
+  .page.fx-in main>*:nth-child(4){animation-delay:.18s}
+  .page.fx-in main>*:nth-child(5){animation-delay:.24s}
+  @keyframes fxCrossBreath{0%,100%{opacity:.38}50%{opacity:.6}}
+  .hero::after{animation:fxCrossBreath 6s ease-in-out infinite;filter:none}
+  @keyframes breathQuiet{
+    0%,100%{box-shadow:0 6px 18px rgba(43,43,46,.16),0 0 0 0 rgba(191,160,113,.16)}
+    50%{box-shadow:0 6px 18px rgba(43,43,46,.16),0 0 0 7px rgba(191,160,113,0)}}
+
+  /* touch devices: no sticky hover lift; inputs at 16px so iOS does not zoom
+     (note sheet keeps its small type by design: panel must stay small) */
+  @media (hover:none){
+    button:hover,.book-btn:hover,.chapter-btn:hover,.search-hit:hover,.bm-item:hover,
+    .cal-day:hover,.tab:hover svg,.today-chip:hover{transform:none}
+  }
+  @media (pointer:coarse){
+    .reader-search,.hymn-input,.hymn-textarea,.note-paper .note-input,.note-paper .note-area{font-size:16px}
+    button,.tab,.hymn-file{touch-action:manipulation}
+    .note-sheet-body,.hymn-list{overscroll-behavior:contain}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .check-btn,.hero::after{animation:none !important}
+  }
 </style>
 </head>
 <body>
@@ -965,7 +1058,7 @@
 </div>
 
 
-<div class="note-sheet" id="noteSheet" aria-label="单独会主笔记" aria-hidden="true">
+<div class="note-sheet" id="noteSheet" aria-label="单独会主笔记" aria-hidden="true" inert>
   <div class="note-sheet-head" id="noteSheetHead">
     <span class="note-sheet-grip" aria-hidden="true"></span>
     <div class="note-sheet-title">单独会主笔记</div>
@@ -1058,7 +1151,7 @@
 
 <nav class="tabbar" aria-label="主导航">
   <span class="tab-slider" aria-hidden="true"></span>
-  <button class="tab active" type="button" data-page="today" aria-label="今日">
+  <button class="tab active" type="button" data-page="today" aria-label="今日" aria-current="page">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
     <span>今日</span>
   </button>
@@ -1084,7 +1177,7 @@
   </button>
 </nav>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="mini-player" id="miniPlayer" aria-label="正在播放">
   <button class="mini-ball" id="miniBall" type="button" aria-label="展开诗歌播放器">♪</button>
   <div class="mini-panel" id="miniPanel">
@@ -1605,7 +1698,9 @@ function showPage(name){
   });
   var tabs = document.querySelectorAll(".tabbar .tab");
   for(var i=0;i<tabs.length;i++){
-    tabs[i].classList.toggle("active", tabs[i].getAttribute("data-page")===name);
+    var on = tabs[i].getAttribute("data-page")===name;
+    tabs[i].classList.toggle("active", on);
+    if(on) tabs[i].setAttribute("aria-current","page"); else tabs[i].removeAttribute("aria-current");
   }
   var bar = document.querySelector(".tabbar");
   if(bar) bar.style.setProperty("--tab-i", PAGES.indexOf(name));
@@ -2371,6 +2466,7 @@ function noteSheetSet(open){
   noteSheetOpenState = open;
   sheet.classList.toggle("open", open);
   sheet.setAttribute("aria-hidden", open ? "false" : "true");
+  if("inert" in sheet) sheet.inert = !open;
   document.body.classList.toggle("note-sheet-open", open);
   document.body.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
   if(open){
