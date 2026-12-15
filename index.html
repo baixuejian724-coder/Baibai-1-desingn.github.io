@@ -1653,6 +1653,22 @@ body.boot .fx-dawn{opacity:0}
   .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
     border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
   @media (prefers-reduced-motion: reduce){.note-sheet{transition:none}}
+
+  /* ===== APP shell: page never scrolls, each .page scrolls inside.
+     Focusing a field gives iOS no page to jump. ===== */
+  html,body{height:100dvh;overflow:hidden !important}
+  body{padding-bottom:0 !important;position:relative}
+  .page{height:100dvh;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    box-sizing:border-box;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px)}
+  .page[hidden]{display:none !important}
+  /* top spacing tightened: title close under status bar */
+  .reader{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+  .reader-bar{top:calc(env(safe-area-inset-top,0px) + 4px)}
+  .page-head{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .hero{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  @media print{html,body{height:auto;overflow:visible !important}}
   /* PDF print: only the quiet-time sheet, paper format */
   #notePrint{display:none}
   @media print{
@@ -1672,7 +1688,13 @@ body.boot .fx-dawn{opacity:0}
     .np-foot{text-align:right;font-size:9.5pt;color:#888;letter-spacing:.1em;margin-top:10pt}
   }
 </style>
-<noscript><style>#bootSplash{display:none}</style></noscript>
+<noscript><style>#bootSplash{display:none}
+  /* top spacing tightened: title close under status bar */
+  .reader{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+  .reader-bar{top:calc(env(safe-area-inset-top,0px) + 4px)}
+  .page-head{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .hero{margin-top:calc(env(safe-area-inset-top,0px) + 8px)}
+</style></noscript>
 </head>
 <body class="boot" data-page="today">
 <div id="bootSplash" aria-hidden="true"><img src="assets/icon-512-v4.png" alt="" /><div class="bs-title">圣经打卡</div><div class="bs-sub">每日读经</div></div>
@@ -2497,7 +2519,7 @@ function setReaderMode(mode, title){
   if(st) st.style.visibility = mode==="text" ? "visible" : "hidden";
   if(mode!=="text"){ var rt=document.getElementById("readerTools"); if(rt) rt.hidden = true;
     if(st) st.setAttribute("aria-expanded","false"); }
-  window.scrollTo(0,0);
+  (function(){var p=document.querySelector(".page:not([hidden])");if(p)p.scrollTop=0;})();
 }
 var PAGES = ["today","read","hymns","notes","checkin"];
 var curPage = "today";
@@ -2531,7 +2553,7 @@ function showPage(name){
   if(name==="checkin"){ renderCheckin(); rollStatsFromZero(); }
   if(name==="hymns"){ renderHymns(); hymnLoadShared(); }
   if(name==="notes"){ noteRenderList(); noteAutosizeAll(); }
-  window.scrollTo(0,0);
+  (function(){var p=document.querySelector(".page:not([hidden])");if(p)p.scrollTop=0;})();
 }
 (function(){
   var bar = document.querySelector(".tabbar");
@@ -3346,13 +3368,13 @@ function noteOpen(id){
   noteEditingId = id;
   noteFill(n);
   noteSaveDraft();
-  window.scrollTo(0,0);
+  (function(){var p=document.querySelector(".page:not([hidden])");if(p)p.scrollTop=0;})();
 }
 function noteNew(){
   noteEditingId = null;
   noteFill({date:noteToday()});
   noteSaveDraft();
-  window.scrollTo(0,0);
+  (function(){var p=document.querySelector(".page:not([hidden])");if(p)p.scrollTop=0;})();
 }
 function noteDelete(id){
   var n = noteLoadAll().filter(function(x){ return x.id===id; })[0];
@@ -3438,7 +3460,7 @@ function noteSheetSet(open){
   document.getElementById("noteSave").addEventListener("click", noteDoSave);
   document.getElementById("sheetNoteSave").addEventListener("click", noteDoSave);
   document.getElementById("sheetNoteNew").addEventListener("click", function(){
-    var sy = window.scrollY; noteNew(); window.scrollTo(0, sy);
+    var pg=document.getElementById("page-read");var sy=pg?pg.scrollTop:0; noteNew(); if(pg)pg.scrollTop=sy;
     var data = noteCollect();
     if(typeof curBook!=="undefined" && BOOKS[curBook]) data.scripture = BOOKS[curBook][0] + " " + curChapter + "章";
     noteFill(data); noteSaveDraft();
