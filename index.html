@@ -759,8 +759,8 @@
   @media (prefers-reduced-motion: reduce){.hymn-item,.mini-player.playing .mini-ball{animation:none !important}.mini-player{transition:none}}
 
   /* ===== 单独会主笔记 ===== */
-  .tabbar{grid-template-columns:repeat(6,1fr)}
-  .tab-slider{width:calc((100% - 14px - 20px)/6)}
+  .tabbar{grid-template-columns:repeat(5,1fr)}
+  .tab-slider{width:calc((100% - 14px - 16px)/5)}
   .tab{font-size:10.5px}
   .tab svg{width:21px;height:21px}
   .note-paper{padding:22px 20px 16px}
@@ -1074,7 +1074,7 @@
     .tabbar{background:rgba(24,26,34,.72);border-color:rgba(201,168,106,.3);
       box-shadow:0 20px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}}
   .tab-slider{top:8px;bottom:8px;left:8px;border-radius:23px;
-    width:calc((100% - 16px - 20px)/6);
+    width:calc((100% - 16px - 16px)/5);
     background:linear-gradient(135deg,#eed9ae,#ddd2ec 58%,#c9d9e8);
     box-shadow:0 8px 22px rgba(122,96,52,.28),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(191,160,113,.4)}
   @media (prefers-color-scheme: dark){
@@ -1430,27 +1430,6 @@
 </main>
 </div>
 
-<div class="page" id="page-calendar" hidden>
-<main class="wrap">
-  <div class="page-head"><h1>日历</h1></div>
-  <section class="card" aria-label="打卡日历">
-    <div class="cal-head">
-      <h2 id="calTitle"></h2>
-      <div class="cal-nav">
-        <button id="calPrev" type="button" aria-label="上个月">‹</button>
-        <button id="calNext" type="button" aria-label="下个月">›</button>
-      </div>
-    </div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend">
-      <span><span class="dot gold"></span>已打卡</span>
-      <span><span class="dot ring"></span>今天</span>
-    </div>
-    <p class="cal-detail" id="calDetail">点按日期查看当天状态 · 左右滑动翻月</p>
-  </section>
-
-</main>
-</div>
 
 <div class="page" id="page-read" hidden>
 <main class="wrap reader" id="reader">
@@ -1624,10 +1603,6 @@
   <button class="tab" type="button" data-page="checkin" aria-label="打卡">
     <svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>
     <span>打卡</span>
-  </button>
-  <button class="tab" type="button" data-page="calendar" aria-label="日历">
-    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-    <span>日历</span>
   </button>
 </nav>
 
@@ -2026,48 +2001,14 @@ function renderCheckin(){
 checkBtn.addEventListener("click", function(){
   if(state.days[todayKey]) return;
   state.days[todayKey] = Date.now();
-  save(); renderCheckin(); renderCalendar(); updateReaderCheckin();
+  save(); renderCheckin(); updateReaderCheckin();
   toast("打卡成功，愿神祝福你 🙏");
   sparks(checkBtn);
 });
 undoBtn.addEventListener("click", function(){
   delete state.days[todayKey];
-  save(); renderCheckin(); renderCalendar(); updateReaderCheckin();
+  save(); renderCheckin(); updateReaderCheckin();
   toast("已取消今日打卡");
-});
-
-/* ---------- 日历 ---------- */
-var calCursor = new Date(today.getFullYear(), today.getMonth(), 1);
-function renderCalendar(animate){
-  var y = calCursor.getFullYear(), m = calCursor.getMonth();
-  document.getElementById("calTitle").textContent = y + " 年 " + (m+1) + " 月";
-  var first = new Date(y, m, 1).getDay();
-  var daysInMonth = new Date(y, m+1, 0).getDate();
-  var html = "", popIdx = 0;
-  for(var i=0;i<7;i++) html += '<div class="cal-dow">周'+WEEK[i]+'</div>';
-  for(var e=0;e<first;e++) html += '<div class="cal-day empty"></div>';
-  for(var d=1;d<=daysInMonth;d++){
-    var date = new Date(y, m, d), k = keyOf(date), cls = "cal-day", style = "";
-    if(state.days[k]){
-      cls += " checked";
-      if(animate && !fxReduced()){
-        cls += " fx-pop";
-        style = ' style="animation-delay:' + Math.min(popIdx*45, 810) + 'ms"';
-        popIdx++;
-      }
-    }
-    if(k === todayKey) cls += " today";
-    if(date > today) cls += " future";
-    if(typeof calSelected !== "undefined" && calSelected === k) cls += " selected";
-    html += '<button type="button" class="'+cls+'" data-date="'+k+'" aria-label="'+k+'"'+style+'>'+d+'</button>';
-  }
-  document.getElementById("calGrid").innerHTML = html;
-}
-document.getElementById("calPrev").addEventListener("click", function(){
-  calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(true);
-});
-document.getElementById("calNext").addEventListener("click", function(){
-  calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(true);
 });
 
 /* ---------- 提示与小庆祝 ---------- */
@@ -2148,7 +2089,7 @@ function setReaderMode(mode, title){
     if(st) st.setAttribute("aria-expanded","false"); }
   window.scrollTo(0,0);
 }
-var PAGES = ["today","read","hymns","notes","checkin","calendar"];
+var PAGES = ["today","read","hymns","notes","checkin"];
 var curPage = "today";
 function showPage(name){
   curPage = name;
@@ -2169,7 +2110,6 @@ function showPage(name){
   if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
   if(name==="checkin") rollStatsFromZero();
-  if(name==="calendar") renderCalendar(true);
   if(name==="hymns"){ renderHymns(); hymnLoadShared(); }
   if(name==="notes"){ noteRenderList(); noteAutosizeAll(); }
   window.scrollTo(0,0);
@@ -2201,7 +2141,7 @@ function showPage(name){
     var dx = e.touches[0].clientX - startX;
     if(Math.abs(dx) < 6) return;
     bar.classList.add("dragging");
-    var pos = Math.max(0, Math.min(5, startI + dx/tabW));
+    var pos = Math.max(0, Math.min(4, startI + dx/tabW));
     slider.style.transform = "translateX(" + (pos*tabW) + "px)";
   }, {passive:true});
   function endSwipe(e){
@@ -2212,10 +2152,10 @@ function showPage(name){
     slider.style.transform = "";
     if(Math.abs(dx) >= 36){
       suppressClick = true;
-      var next = Math.max(0, Math.min(5, startI + (dx>0 ? 1 : -1)));
+      var next = Math.max(0, Math.min(4, startI + (dx>0 ? 1 : -1)));
       /* drag right -> next tab, drag left -> previous tab */
       if(Math.abs(dx) >= tabW*1.4)
-        next = Math.max(0, Math.min(5, Math.round(startI + dx/tabW)));
+        next = Math.max(0, Math.min(4, Math.round(startI + dx/tabW)));
       go(PAGES[next]);
     }
   }
@@ -2496,7 +2436,6 @@ renderBookmarks();
 
 renderPlan(false);
 renderCheckin();
-renderCalendar();
 fxDawn();
 
 /* ---------- 诗歌库：音频 IndexedDB + 歌词 localStorage ---------- */
@@ -3045,46 +2984,7 @@ renderPlan = function(showList){
   var hasPlan = !!(state.plan && planById(state.plan.id));
   if(btn) btn.className = hasPlan ? "ghost-btn secondary-btn" : "primary-btn";
 };
-/* calendar: tap a day + swipe to change month */
-var calSelected = null;
-function calShowDetail(k){
-  var el = document.getElementById("calDetail");
-  if(!el || !k) return;
-  var d = parseKey(k);
-  var label = d ? (d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 星期"+WEEK[d.getDay()]) : k;
-  if(state.days[k]){
-    var t = new Date(state.days[k]);
-    el.textContent = label + " · 已打卡 " + pad(t.getHours()) + ":" + pad(t.getMinutes());
-  } else if(k===todayKey) el.textContent = label + " · 今天，还没打卡";
-  else if(d && d>today) el.textContent = label + " · 还没到";
-  else el.textContent = label + " · 未打卡";
-}
 (function(){
-  var grid = document.getElementById("calGrid");
-  if(grid){
-    grid.addEventListener("click", function(e){
-      var btn = e.target.closest("[data-date]");
-      if(!btn) return;
-      calSelected = btn.getAttribute("data-date");
-      var days = grid.querySelectorAll(".cal-day");
-      for(var i=0;i<days.length;i++)
-        days[i].classList.toggle("selected", days[i].getAttribute("data-date")===calSelected);
-      calShowDetail(calSelected);
-    });
-    var sx=null, sy=null;
-    grid.addEventListener("touchstart", function(e){
-      sx=e.touches[0].clientX; sy=e.touches[0].clientY;
-    }, {passive:true});
-    grid.addEventListener("touchend", function(e){
-      if(sx===null) return;
-      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
-      sx=null; sy=null;
-      if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.6){
-        calCursor.setMonth(calCursor.getMonth() + (dx<0 ? 1 : -1));
-        renderCalendar(true);
-      }
-    }, {passive:true});
-  }
   /* reader search toggle in top bar */
   var toggle = document.getElementById("readerSearchToggle");
   var tools = document.getElementById("readerTools");
