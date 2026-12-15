@@ -1406,46 +1406,51 @@
   }
 
 
-  /* ===== motion pass 2026-12-15: softer page switching (Emil) =====
-     One entrance per container: page only fades, cards carry the small rise.
-     Shared 420ms clock for page / cards / tab slider / icon so the switch
-     reads as one gesture. Ease-out entrances, ease-in-out for the slider
-     moving on screen, no overshoot keyframes on page content. */
+  /* ===== motion pass 2026-12-15 v3: jelly =====
+     Page fade 600ms; cards 800ms jelly squash-stretch, stagger 50ms
+     capped 200ms; slider 600ms with jelly stretch; chapters 550ms. */
   :root{
     --ease-in-out:cubic-bezier(.77,0,.175,1);
-    --motion-page:.42s;
+    --ease-jelly:cubic-bezier(.34,1.4,.64,1);
+    --motion-page:.6s;
+    --motion-card:.8s;
+    --motion-chapter:.55s;
   }
   .page{animation:pageIn var(--motion-page) var(--ease-out) both}
   @keyframes pageIn{from{opacity:0}to{opacity:1}}
-  @keyframes fxCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes fxCardIn{
+    0%{opacity:0;transform:translateY(14px) scale(.96,1.03)}
+    55%{opacity:1;transform:translateY(-2px) scale(1.015,.985)}
+    75%{transform:translateY(1px) scale(.995,1.008)}
+    100%{opacity:1;transform:none}}
   .page.fx-in .hero,.page.fx-in .card,.page.fx-in .stats,.page.fx-in .page-head,.page.fx-in .hint{
-    animation:fxCardIn var(--motion-page) var(--ease-out) both}
+    animation:fxCardIn var(--motion-card) var(--ease-jelly) both;transform-origin:50% 100%}
   .page.fx-in main>*:nth-child(1){animation-delay:0s}
-  .page.fx-in main>*:nth-child(2){animation-delay:.025s}
-  .page.fx-in main>*:nth-child(3){animation-delay:.05s}
-  .page.fx-in main>*:nth-child(4){animation-delay:.075s}
-  .page.fx-in main>*:nth-child(n+5){animation-delay:.1s}
+  .page.fx-in main>*:nth-child(2){animation-delay:.05s}
+  .page.fx-in main>*:nth-child(3){animation-delay:.1s}
+  .page.fx-in main>*:nth-child(4){animation-delay:.15s}
+  .page.fx-in main>*:nth-child(n+5){animation-delay:.2s}
   /* list items that re-render on switch: same soft rise, no spring pop */
   @keyframes riseIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .hymn-item,.note-item{animation:fxCardIn .38s var(--ease-out) both}
-  .search-hit,.bm-item{animation:riseIn .38s var(--ease-out) both}
+  .hymn-item,.note-item{animation:fxCardIn .7s var(--ease-jelly) both;transform-origin:50% 100%}
+  .search-hit,.bm-item{animation:riseIn .55s var(--ease-out) both}
   /* tab slider + icon share the page clock; stretch is a whisper, not a bounce */
   .tab-slider{transition:transform var(--motion-page) var(--ease-in-out)}
   .tabbar.dragging .tab-slider{transition:none}
-  @keyframes fxSliderStretch{0%{scale:1 1}45%{scale:1.035 .99}100%{scale:1 1}}
-  .tabbar.fx-stretch .tab-slider{animation:fxSliderStretch var(--motion-page) var(--ease-in-out)}
+  @keyframes fxSliderStretch{0%{scale:.94 1.06}45%{scale:1.09 .94}70%{scale:.985 1.02}100%{scale:1 1}}
+  .tabbar.fx-stretch .tab-slider{animation:fxSliderStretch var(--motion-page) var(--ease-jelly)}
   .tab svg{transition:transform var(--motion-page) var(--ease-out)}
-  .tab.active svg{animation:tabBounce var(--motion-page) var(--ease-out)}
+  .tab.active svg{animation:tabBounce var(--motion-page) var(--ease-jelly)}
   @keyframes tabBounce{0%{transform:translateY(1px) scale(.98)}55%{transform:translateY(-1.5px) scale(1.12)}
     100%{transform:translateY(0) scale(1.1)}}
   /* chapter turns: shorter travel, same ease-out family */
   @keyframes fxChapterNext{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
   @keyframes fxChapterPrev{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
   @keyframes fxChapterFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  #verses.fx-next,#verses.fx-prev{animation-duration:var(--motion-page);animation-timing-function:var(--ease-out)}
-  #verses.fx-fade{animation-duration:.38s;animation-timing-function:var(--ease-out)}
+  #verses.fx-next,#verses.fx-prev{animation-duration:var(--motion-chapter);animation-timing-function:var(--ease-out)}
+  #verses.fx-fade{animation-duration:.5s;animation-timing-function:var(--ease-out)}
   /* daily verse + dawn sweep settle with the page instead of trailing it */
-  .verse-text.fx-verse,.verse-ref.fx-verse{animation-duration:.45s;animation-timing-function:var(--ease-out)}
+  .verse-text.fx-verse,.verse-ref.fx-verse{animation-duration:.65s;animation-timing-function:var(--ease-out)}
   .verse-ref.fx-verse{animation-delay:.05s}
   .fx-dawn.fx-go,.fx-dawn.fx-go::before{animation-duration:.9s}
   @media (prefers-reduced-motion: reduce){
