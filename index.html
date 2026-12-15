@@ -1644,14 +1644,20 @@ body.boot .fx-dawn{opacity:0}
   .note-sheet .note-field{min-width:0}
   .note-sheet .note-input,.note-sheet .note-area{box-sizing:border-box;width:100%;min-width:0}
   .note-sheet .note-actions{position:relative;z-index:3;flex:0 0 auto}
-  body.kb-open .tabbar{display:none}
+  body.kb-open .tabbar{display:none !important}
   body.kb-open .reader-float{display:none}
   body.kb-open .note-sheet.open{bottom:calc(var(--kb,0px) + 8px);
     height:min(34dvh,calc(100dvh - var(--kb,0px) - 150px)) !important;
     max-height:calc(100dvh - var(--kb,0px) - 150px);transition:none}
   body.kb-open.note-sheet-open #reader{padding-bottom:calc(34dvh + var(--kb,0px) + 30px)}
-  /* notes-page save bar only floats on the notes page, never over reader */
+  /* save floating bars show ONLY while the keyboard is open:
+     notes page save bar + reader sheet save row; keyboard closed = hidden,
+     so nothing overlaps content or the tab bar. Keyboard open also hides
+     the bottom category (tab) bar (rule above). */
   body:not([data-page="notes"]) .note-paper .note-save-bar{display:none}
+  body:not(.kb-open) .note-paper .note-save-bar{display:none !important}
+  body:not(.kb-open) .note-sheet .note-actions{display:none !important}
+  body.kb-open .note-sheet .note-actions{display:flex}
   /* PDF print: only the quiet-time sheet, paper format */
   #notePrint{display:none}
   @media print{
@@ -3689,8 +3695,8 @@ renderPlan(false);
       if(!active || y < 80){ acc = 0; floatShow(true); return; }
       if((d > 0) !== (acc > 0)) acc = 0;
       acc += d;
-      if(acc > 36){ floatShow(false); acc = 0; }
-      else if(acc < -24){ floatShow(true); acc = 0; }
+      if(acc > 12){ floatShow(false); acc = 0; }
+      else if(acc < -8){ floatShow(true); acc = 0; }
     });
   }, {passive:true});
   document.getElementById("notePdf").addEventListener("click", function(){
