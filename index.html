@@ -789,6 +789,25 @@
   .note-del{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
   .note-empty{text-align:center;color:var(--muted);padding:24px 0;font-size:13.5px}
   @media (prefers-reduced-motion: reduce){.note-item{animation:none !important}}
+
+  /* ===== 读经半屏笔记 ===== */
+  .note-sheet{position:fixed;left:50%;transform:translate(-50%,105%);z-index:19;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);
+    width:min(540px,calc(100% - 20px));height:52vh;max-height:86vh;
+    background:var(--card);border:1px solid var(--line);border-radius:24px;
+    box-shadow:0 18px 50px rgba(43,43,46,.22);display:flex;flex-direction:column;
+    transition:transform .45s cubic-bezier(.34,1.3,.5,1);overflow:hidden}
+  .note-sheet.open{transform:translate(-50%,0)}
+  .note-sheet-head{flex:0 0 auto;padding:8px 16px 6px;cursor:grab;touch-action:none;
+    display:flex;align-items:center;gap:10px}
+  .note-sheet-grip{position:absolute;left:50%;top:7px;transform:translateX(-50%);
+    width:42px;height:5px;border-radius:3px;background:var(--line)}
+  .note-sheet-title{flex:1;font-size:15px;font-weight:600;letter-spacing:.1em;margin-top:8px}
+  .note-sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 14px}
+  .note-sheet .note-actions{flex:0 0 auto;padding:10px 16px 14px;margin:0;
+    border-top:1px solid var(--line);background:var(--card)}
+  body.note-sheet-open #reader{padding-bottom:calc(var(--sheet-h,52vh) + 110px)}
+  @media (prefers-reduced-motion: reduce){.note-sheet{transition:none}}
 </style>
 </head>
 <body>
@@ -924,6 +943,7 @@
     <div class="search-results" id="searchResults"></div>
     <div class="bookmark-bar">
       <button class="bar-btn" id="bookmarkToggle" type="button">☆ 收藏本章</button>
+      <button class="bar-btn" id="readerNoteBtn" type="button">✎ 笔记</button>
     </div>
     <div class="card verses" id="verses" style="margin-top:8px"></div>
     <button class="primary-btn reader-checkin" id="readerCheckin" type="button">读完了 · 今日打卡</button>
@@ -936,6 +956,36 @@
 </main>
 </div>
 
+
+<div class="note-sheet" id="noteSheet" aria-label="单独会主笔记" aria-hidden="true">
+  <div class="note-sheet-head" id="noteSheetHead">
+    <span class="note-sheet-grip" aria-hidden="true"></span>
+    <div class="note-sheet-title">单独会主笔记</div>
+    <button class="mini-collapse" id="noteSheetClose" type="button" aria-label="收起笔记">▾</button>
+  </div>
+  <div class="note-sheet-body" id="noteSheetBody">
+    <div class="note-top">
+      <div class="note-field"><label for="sheet-note-date">日期</label><input class="note-input" id="sheet-note-date" type="date" data-note-sheet="date" /></div>
+      <div class="note-field"><label for="sheet-note-scripture">经文</label><input class="note-input" id="sheet-note-scripture" type="text" data-note-sheet="scripture" /></div>
+    </div>
+      <div class="note-field"><label for="sheet-note-light">亮光经文</label><textarea class="note-area" id="sheet-note-light" rows="1" data-note-sheet="light"></textarea></div>
+      <div class="note-field"><label for="sheet-note-aboutGod"><b>1</b>关于神</label><textarea class="note-area" id="sheet-note-aboutGod" rows="1" data-note-sheet="aboutGod"></textarea></div>
+      <div class="note-field"><label for="sheet-note-aboutMe"><b>2</b>关于我</label><textarea class="note-area" id="sheet-note-aboutMe" rows="1" data-note-sheet="aboutMe"></textarea></div>
+      <div class="note-field"><label for="sheet-note-sin"><b>3</b>罪恶</label><textarea class="note-area" id="sheet-note-sin" rows="1" data-note-sheet="sin"></textarea></div>
+      <div class="note-field"><label for="sheet-note-promise"><b>4</b>应许</label><textarea class="note-area" id="sheet-note-promise" rows="1" data-note-sheet="promise"></textarea></div>
+      <div class="note-field"><label for="sheet-note-command"><b>5</b>命令</label><textarea class="note-area" id="sheet-note-command" rows="1" data-note-sheet="command"></textarea></div>
+      <div class="note-field"><label for="sheet-note-example"><b>6</b>榜样</label><textarea class="note-area" id="sheet-note-example" rows="1" data-note-sheet="example"></textarea></div>
+      <div class="note-field"><label for="sheet-note-confess"><b>7</b>认罪</label><textarea class="note-area" id="sheet-note-confess" rows="1" data-note-sheet="confess"></textarea></div>
+      <div class="note-field"><label for="sheet-note-attitude"><b>8</b>态度</label><textarea class="note-area" id="sheet-note-attitude" rows="1" data-note-sheet="attitude"></textarea></div>
+      <div class="note-field"><label for="sheet-note-thanks"><b>9</b>感谢</label><textarea class="note-area" id="sheet-note-thanks" rows="1" data-note-sheet="thanks"></textarea></div>
+      <div class="note-field"><label for="sheet-note-prayer"><b>10</b>祈求</label><textarea class="note-area" id="sheet-note-prayer" rows="1" data-note-sheet="prayer"></textarea></div>
+    <div class="note-foot">Quiet Time with God</div>
+  </div>
+  <div class="note-actions">
+    <button class="primary-btn" id="sheetNoteSave" type="button">保存</button>
+    <button class="ghost-btn" id="sheetNoteNew" type="button">新建</button>
+  </div>
+</div>
 
 <div class="page" id="page-hymns" hidden>
 <main class="wrap">
@@ -1717,6 +1767,7 @@ function showChapter(b, c){
       rows[j].addEventListener("click", function(){
         var n = parseInt(this.getAttribute("data-verse"),10);
         var text = verses[n-1] + "（" + BOOKS[b][0] + " " + c + ":" + n + "）";
+        if(window.noteSheetIsOpen && noteSheetIsOpen()){ noteSheetFillLight(text); return; }
         if(navigator.clipboard && navigator.clipboard.writeText){
           navigator.clipboard.writeText(text).then(
             function(){ toast("已复制 " + BOOKS[b][0] + " " + c + ":" + n); },
@@ -2198,8 +2249,11 @@ function noteCollect(){
 }
 function noteFill(o){
   NOTE_FIELDS.forEach(function(k){
+    var v = (o && o[k]) || "";
     var el = document.querySelector('[data-note="'+k+'"]');
-    if(el) el.value = (o && o[k]) || "";
+    if(el) el.value = v;
+    var sh = document.querySelector('[data-note-sheet="'+k+'"]');
+    if(sh) sh.value = v;
   });
   noteAutosizeAll();
 }
@@ -2268,15 +2322,8 @@ function noteDelete(id){
   noteRenderList();
   toast("已删除");
 }
-(function(){
-  var inputs = document.querySelectorAll("[data-note]");
-  for(var i=0;i<inputs.length;i++){
-    inputs[i].addEventListener("input", function(){
-      noteAutosize(this);
-      noteSaveDraft();
-    });
-  }
-  document.getElementById("noteSave").addEventListener("click", function(){
+function noteDoSave(){
+  {
     var data = noteCollect();
     if(!data.date) data.date = noteToday();
     if(!noteHasContent(data)){ toast("先写一点内容"); return; }
@@ -2297,7 +2344,80 @@ function noteDelete(id){
     noteClearDraft();
     noteRenderList();
     toast("笔记已保存");
+  }
+}
+var noteSheetOpenState = false;
+function noteSheetIsOpen(){ return noteSheetOpenState; }
+function noteSheetFillLight(text){
+  var sh = document.querySelector('[data-note-sheet="light"]');
+  var pg = document.querySelector('[data-note="light"]');
+  var cur = sh ? sh.value.trim() : "";
+  var v = cur ? cur + "\n" + text : text;
+  if(sh){ sh.value = v; noteAutosize(sh); }
+  if(pg){ pg.value = v; noteAutosize(pg); }
+  noteSaveDraft();
+  toast("已填入亮光经文");
+}
+function noteSheetSet(open){
+  var sheet = document.getElementById("noteSheet");
+  noteSheetOpenState = open;
+  sheet.classList.toggle("open", open);
+  sheet.setAttribute("aria-hidden", open ? "false" : "true");
+  document.body.classList.toggle("note-sheet-open", open);
+  document.body.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
+  if(open){
+    var data = noteCollect();
+    var changed = false;
+    if(!data.date){ data.date = noteToday(); changed = true; }
+    if(!(data.scripture||"").trim() && typeof curBook!=="undefined" && BOOKS[curBook]){
+      data.scripture = BOOKS[curBook][0] + " " + curChapter + "章"; changed = true;
+    }
+    if(changed){ noteFill(data); noteSaveDraft(); }
+    noteAutosizeAll();
+  }
+}
+(function(){
+  function bindNoteInputs(sel, otherSel){
+    var inputs = document.querySelectorAll(sel);
+    for(var i=0;i<inputs.length;i++){
+      inputs[i].addEventListener("input", function(){
+        noteAutosize(this);
+        var k = this.getAttribute(sel==="[data-note]" ? "data-note" : "data-note-sheet");
+        var other = document.querySelector(otherSel.replace("K", k));
+        if(other && other.value !== this.value){ other.value = this.value; noteAutosize(other); }
+        noteSaveDraft();
+      });
+    }
+  }
+  bindNoteInputs("[data-note]", '[data-note-sheet="K"]');
+  bindNoteInputs("[data-note-sheet]", '[data-note="K"]');
+  document.getElementById("noteSave").addEventListener("click", noteDoSave);
+  document.getElementById("sheetNoteSave").addEventListener("click", noteDoSave);
+  document.getElementById("sheetNoteNew").addEventListener("click", function(){
+    var sy = window.scrollY; noteNew(); window.scrollTo(0, sy);
+    var data = noteCollect();
+    if(typeof curBook!=="undefined" && BOOKS[curBook]) data.scripture = BOOKS[curBook][0] + " " + curChapter + "章";
+    noteFill(data); noteSaveDraft();
   });
+  document.getElementById("readerNoteBtn").addEventListener("click", function(){ noteSheetSet(!noteSheetOpenState); });
+  document.getElementById("noteSheetClose").addEventListener("click", function(){ noteSheetSet(false); });
+  /* 拖动面板头调整高度 */
+  var head = document.getElementById("noteSheetHead"), sheet = document.getElementById("noteSheet");
+  var dragY = null, dragH = 0;
+  head.addEventListener("pointerdown", function(e){
+    if(e.target.id==="noteSheetClose") return;
+    dragY = e.clientY; dragH = sheet.offsetHeight;
+    head.setPointerCapture && e.pointerId!==undefined && head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener("pointermove", function(e){
+    if(dragY===null) return;
+    var h = Math.min(window.innerHeight*0.86, Math.max(window.innerHeight*0.28, dragH + (dragY - e.clientY)));
+    sheet.style.height = h + "px";
+    document.body.style.setProperty("--sheet-h", h + "px");
+  });
+  function endDrag(){ dragY = null; }
+  head.addEventListener("pointerup", endDrag);
+  head.addEventListener("pointercancel", endDrag);
   document.getElementById("noteNew").addEventListener("click", noteNew);
   /* 恢复草稿：写到一半关掉也不丢 */
   var restored = false;
