@@ -1085,6 +1085,119 @@
   .tab.active{font-weight:800}
   .tab.active svg{transform:scale(1.1)}
 
+  /* ===== design pass 3 2026-12-15: de-yellow, cool neutral =====
+     User feedback: too yellow. Warm dawn/paper/gold removed; light grey-white
+     field, pale blue-violet glow, ink-blue accent, cross only a pale grey-gold
+     whisper. Pass 2 scale/hierarchy/shadows/frosted tab bar kept. */
+  :root{
+    --gold:#9aa3b8; --gold-ink:#44557a; --gold-deep:#7c86a3; --peach:#c9ccd6;
+    --paper:#f4f6f9; --paper-2:#e9edf3; --dawn:#dfe7f2;
+    --accent:#3d4a6b; --accent-soft:rgba(61,74,107,.09);
+    --card-strong:#f2f4f8; --line:rgba(43,50,70,.10); --track:rgba(43,50,70,.10);
+    --grad:linear-gradient(120deg,#dde5f0,#e0dcee 55%,#d6e2ee);
+    --shadow-lg:0 2px 4px rgba(38,48,72,.05),0 18px 44px rgba(38,48,72,.13);
+    --shadow-md:0 1px 3px rgba(38,48,72,.05),0 10px 28px rgba(38,48,72,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--gold:#8b96b0;--gold-ink:#b9c4de;--gold-deep:#9aa7c4;--peach:#565d6e;
+      --paper:#14161d;--paper-2:#1a1e28;--dawn:#232c3d;
+      --accent:#a9bccd;--accent-soft:rgba(169,188,205,.12);
+      --grad:linear-gradient(120deg,#333d52,#3d3a52 55%,#2f3f50)}
+  }
+  body{background:
+    radial-gradient(ellipse 120% 46% at 50% -8%,rgba(168,188,224,.34),transparent 62%),
+    radial-gradient(ellipse 80% 40% at 88% 22%,rgba(183,172,216,.20),transparent 65%),
+    radial-gradient(ellipse 80% 40% at 8% 68%,rgba(160,196,228,.18),transparent 65%),
+    linear-gradient(175deg,#f8fafc 0%,#f2f4f8 48%,#eef1f5 100%);
+    background-attachment:fixed}
+  @media (prefers-color-scheme: dark){
+    body{background:
+      radial-gradient(ellipse 120% 46% at 50% -8%,rgba(110,135,185,.20),transparent 62%),
+      radial-gradient(ellipse 80% 40% at 88% 22%,rgba(120,105,180,.16),transparent 65%),
+      radial-gradient(ellipse 80% 40% at 8% 68%,rgba(70,110,155,.14),transparent 65%),
+      linear-gradient(175deg,#151923 0%,#13161e 55%,#11141a 100%);
+      background-attachment:fixed}
+  }
+  body::before{background-image:radial-gradient(rgba(70,84,120,.055) .8px,transparent .9px)}
+  .fx-dawn{background:linear-gradient(to bottom,rgba(150,172,214,.12),rgba(150,172,214,0) 78%)}
+  .fx-dawn::before{background:linear-gradient(100deg,transparent 0%,rgba(165,186,226,.20) 38%,rgba(190,182,226,.14) 55%,transparent 78%)}
+
+  .hero{background:
+      radial-gradient(ellipse 95% 70% at 50% -18%,rgba(214,226,244,.9),transparent 68%),
+      linear-gradient(168deg,#ffffff 0%,#f4f7fb 46%,#eef1f7 78%,#eceff5 100%);
+    border-color:rgba(90,105,140,.20)}
+  @media (prefers-color-scheme: dark){
+    .hero{background:
+      radial-gradient(ellipse 95% 70% at 50% -18%,rgba(110,135,185,.28),transparent 68%),
+      linear-gradient(168deg,#212635 0%,#1c202c 52%,#191d28 100%);
+      border-color:rgba(140,158,196,.26)}
+  }
+  /* stained-glass strip kept, desaturated and cooled */
+  .hero::before{opacity:.75;
+    background:linear-gradient(90deg,#c6babe 0 16.6%,#cbc7b8 16.6% 33.3%,#aec0d4 33.3% 50%,#b9b3cd 50% 66.6%,#aac2b9 66.6% 83.3%,#c3bdc9 83.3% 100%)}
+  /* thin cross: pale grey-gold whisper only, no glow */
+  .hero::after{opacity:.55;filter:none;
+    background:
+      linear-gradient(#c0b9a6,#c0b9a6) center/2px 100% no-repeat,
+      linear-gradient(#c0b9a6,#c0b9a6) center 32%/100% 2px no-repeat}
+  .card::after{filter:none}
+  .dateline{color:var(--gold-ink)}
+  .verse-label{background:rgba(255,255,255,.6);border-color:rgba(90,105,150,.35);
+    color:var(--gold-ink);box-shadow:none}
+  .verse-ref{color:var(--gold-ink)}
+  .verse-ref::before{background:linear-gradient(90deg,#8fa0c0,transparent)}
+  .hero .ghost-btn{border-color:rgba(90,105,140,.30)}
+  .ghost-btn:hover{border-color:rgba(90,105,150,.5)}
+
+  .card,.stats{border-color:rgba(70,84,120,.13)}
+  @media (prefers-color-scheme: dark){.card,.stats{border-color:rgba(140,158,196,.16)}}
+  .card h2::before,.page-head h1::after,.testament::before{color:#b0a892}
+  .plan-badge{background:linear-gradient(150deg,#e7edf6,#dbe2ef);color:var(--gold-ink);
+    border-color:rgba(90,105,150,.35);box-shadow:none}
+  @media (prefers-color-scheme: dark){.plan-badge{background:linear-gradient(150deg,#2a3247,#232a3c)}}
+  .bar i{background:linear-gradient(90deg,#7d8fb3,#a79bc0 60%,#93a9bd)}
+  .plan-option.current,.plan-option.expanded{border-color:rgba(90,105,150,.6);
+    box-shadow:0 8px 22px rgba(56,68,102,.14)}
+  .today-chip{border-color:rgba(90,105,140,.32)}
+  .primary-btn,.check-btn{background:#2e3442}
+  .check-btn.done{background:#46536e}
+
+  .checkin{background:radial-gradient(ellipse 90% 75% at 50% -20%,rgba(205,219,240,.75),transparent 70%),var(--card)}
+  @media (prefers-color-scheme: dark){
+    .checkin{background:radial-gradient(ellipse 90% 75% at 50% -20%,rgba(110,135,185,.22),transparent 70%),var(--card)}}
+  .stat:nth-child(1) .num{color:var(--gold-ink)}
+  .cal-day.today,.cal-day.checked.today{box-shadow:inset 0 0 0 2px #8fa0c0}
+  .dot.ring{box-shadow:inset 0 0 0 1.5px #8fa0c0}
+
+  .reader-bar{background:rgba(248,250,252,.85);border-color:rgba(90,105,140,.22)}
+  @media (prefers-color-scheme: dark){.reader-bar{background:rgba(26,30,40,.85)}}
+  .verses{background:linear-gradient(172deg,#ffffff,#f5f7fa 70%,#eff2f7);
+    border-color:rgba(90,105,140,.20)}
+  @media (prefers-color-scheme: dark){
+    .verses{background:linear-gradient(172deg,#1f2431,#1a1e29 70%,#171b25)}}
+  .verse{border-bottom-color:rgba(90,105,140,.12)}
+  .verse sup{color:#8a8fb0 !important}
+  .reader-search{border-color:rgba(90,105,140,.28)}
+  .book-btn.current{border-color:rgba(90,105,150,.55);box-shadow:0 0 0 1px rgba(90,105,150,.3)}
+  .chapter-btn:hover{border-color:rgba(90,105,150,.55)}
+  .search-hit mark,.verse mark{background:rgba(140,155,195,.28)}
+
+  .hymn-file{border-color:rgba(90,105,150,.45)}
+  .hymn-play{border-color:rgba(90,105,150,.45)}
+  :focus-visible,button:focus-visible{outline-color:rgba(90,105,150,.75)}
+  .reader-search:focus,.hymn-input:focus,.hymn-textarea:focus{
+    border-color:rgba(90,105,150,.6);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  .tabbar{background:rgba(248,250,253,.68);border-color:rgba(90,105,140,.26);
+    box-shadow:0 20px 48px rgba(38,48,72,.20),inset 0 1px 0 rgba(255,255,255,.8)}
+  @media (prefers-color-scheme: dark){
+    .tabbar{background:rgba(22,26,36,.72);border-color:rgba(140,158,196,.28)}}
+  .tab-slider{background:linear-gradient(135deg,#dfe6f2,#e2def0 58%,#d7e4f0);
+    box-shadow:0 8px 22px rgba(70,84,120,.24),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(90,105,150,.32)}
+  @media (prefers-color-scheme: dark){
+    .tab-slider{background:linear-gradient(135deg,#3a4660,#433f63 58%,#354a5e);
+      box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(140,158,196,.36)}}
+
 </style>
 </head>
 <body>
