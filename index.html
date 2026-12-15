@@ -4,6 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<style id="critical">
+html{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);min-height:100%}
+html[data-theme="dark"]{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
+body{margin:0;background:transparent}
+.splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html[data-theme="dark"] .splash{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
+.splash.hide{opacity:0;pointer-events:none}
+.splash-icon{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 36px rgba(70,80,140,.22);animation:splash-jelly .85s cubic-bezier(.34,1.4,.64,1) both;display:block}
+.splash-title{font-family:"Noto Serif SC","Songti SC",serif;font-size:30px;font-weight:700;letter-spacing:.14em;color:#2e3350;animation:splash-rise .7s .12s cubic-bezier(.34,1.4,.64,1) both}
+html[data-theme="dark"] .splash-title{color:#eceaf4}
+.splash-sub{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;letter-spacing:.3em;color:rgba(90,100,140,.65);animation:splash-rise .7s .24s cubic-bezier(.34,1.4,.64,1) both}
+html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
+@keyframes splash-jelly{0%{opacity:0;transform:translateY(18px) scale(.9,1.06)}55%{opacity:1;transform:translateY(-3px) scale(1.03,.96)}78%{transform:translateY(1px) scale(.99,1.015)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
+@keyframes splash-rise{0%{opacity:0;transform:translateY(14px) scale(.97,1.03)}60%{opacity:1;transform:translateY(-2px) scale(1.01,.99)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
+@media (prefers-reduced-motion: reduce){.splash{display:none}}
+</style>
+<script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,8 +36,7 @@
 <title>圣经打卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-<script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
 <style>
   /* ===== Anime sky: sakura / lavender / mint, glass + motion everywhere ===== */
   :root{
@@ -1586,7 +1602,7 @@
 </style>
 </head>
 <body>
-<div class="splash" aria-hidden="true"><img class="splash-icon" src="assets/icon-512-v4.png" alt="" /><div class="splash-title">圣经打卡</div><div class="splash-sub">每日读经</div></div>
+<div class="splash" aria-hidden="true"><svg class="splash-icon" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#f5f7fc"/><rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#c9cdea" stroke-width="2"/><path d="M48 30v34M40 38h16" stroke="#8b7fc7" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M48 64c-6-4.5-13-6-21-5V38c8-1 15 .5 21 5 6-4.5 13-6 21-5v21c-8-1-15 .5-21 5z" fill="#ffffff" stroke="#5a6390" stroke-width="2.6" stroke-linejoin="round"/><path d="M48 43v21" stroke="#aab3d6" stroke-width="2"/><path d="M33 46c4-.6 7.5-.2 11 1.4M33 52c4-.6 7.5-.2 11 1.4M52 47.4c3.5-1.6 7-2 11-1.4M52 53.4c3.5-1.6 7-2 11-1.4" stroke="#b9c1de" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="splash-title">圣经打卡</div><div class="splash-sub">每日读经</div></div><script>window.__spT=Date.now();(function(){var sp=document.querySelector(".splash");if(sp)sp.addEventListener("pointerdown",function(){sp.classList.add("hide");setTimeout(function(){sp.remove();},500);});})();</script>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
 <div class="fx-dawn" aria-hidden="true"></div>
 
@@ -3554,6 +3570,6 @@ hymnLoad();
   });
 })();
 </script>
-<script>(function(){var sp=document.querySelector(".splash");if(!sp)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){sp.remove();return;}var done=false;function hide(){if(done)return;done=true;sp.classList.add("hide");setTimeout(function(){sp.remove();},500);}sp.addEventListener("pointerdown",hide);setTimeout(hide,1200);})();</script>
+<script>(function(){var sp=document.querySelector(".splash");if(!sp)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){sp.remove();return;}var done=false;function hide(){if(done)return;done=true;sp.classList.add("hide");setTimeout(function(){sp.remove();},500);}sp.addEventListener("pointerdown",hide);setTimeout(hide,Math.max(0,1200-(Date.now()-(window.__spT||Date.now()))));})();</script>
 </body>
 </html>
