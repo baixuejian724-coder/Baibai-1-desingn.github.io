@@ -3772,13 +3772,62 @@ renderPlan(false);
     vv.addEventListener("resize", kbSync);
     kbApply();
   }
-  /* focusing / switching note fields: bar stays put, no recalc, no anim */
+  /* focusing / switching note fields ("next" on keyboard, tap, label):
+     iOS natively scroll-jumps the whole page to the field. Counter it:
+     remember the page scroll before focus moves, restore it instantly
+     on focus (preventScroll equivalent for native focus), then glide
+     ONLY the note container to the field — reader page never jumps. */
+  var preFocusY = null, fieldScrollTimer = null;
+  function noteFieldSmooth(el){
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var behavior = reduced ? "auto" : "smooth";
+    var sheetBody = document.getElementById("noteSheetBody");
+    if(el.hasAttribute("data-note-sheet") && sheetBody){
+      /* panel-internal container only: centre field inside sheet body */
+      var fr = el.getBoundingClientRect(), cr = sheetBody.getBoundingClientRect();
+      var top = sheetBody.scrollTop + (fr.top - cr.top) -
+        (sheetBody.clientHeight / 2 - fr.height / 2);
+      sheetBody.scrollTo({top: Math.max(0, top), behavior: behavior});
+    }else{
+      /* notes page: glide page so field centres in the visible area
+         above the keyboard + save bar, instead of iOS instant jump */
+      var vvH = window.visualViewport ? window.visualViewport.height
+                                      : window.innerHeight;
+      var r = el.getBoundingClientRect();
+      var visible = Math.max(160, vvH - 96); /* save bar room */
+      var target = window.scrollY + r.top - (visible / 2 - r.height / 2);
+      window.scrollTo({top: Math.max(0, target), behavior: behavior});
+    }
+  }
   document.querySelectorAll("[data-note],[data-note-sheet]").forEach(function(el){
+    /* capture page position before native focus can jump it:
+       tap on field, or leaving previous field via keyboard next/prev */
+    el.addEventListener("pointerdown", function(){ preFocusY = window.scrollY; });
+    el.addEventListener("focusout", function(e){
+      if(e.relatedTarget && e.relatedTarget.matches &&
+         e.relatedTarget.matches("[data-note],[data-note-sheet]"))
+        preFocusY = window.scrollY;
+    });
     el.addEventListener("focus", function(){
       if(saveBarEl && document.body.classList.contains("kb-open")){
         saveBarEl.classList.add("no-anim"); saveBarShow(true); sheetShow(true);
         requestAnimationFrame(function(){ if(saveBarEl) saveBarEl.classList.remove("no-anim"); });
       }
+      var kbWasOpen = document.body.classList.contains("kb-open");
+      if(preFocusY !== null){
+        /* undo iOS page jump: reader text stays exactly where it was;
+           notes page then glides smoothly from the pre-focus position */
+        var y = preFocusY;
+        window.scrollTo(0, y);
+        requestAnimationFrame(function(){ window.scrollTo(0, y); });
+      }
+      preFocusY = null;
+      if(fieldScrollTimer) clearTimeout(fieldScrollTimer);
+      /* keyboard already up (next/prev): glide at once; first focus:
+         wait for keyboard + sheet to settle, then glide */
+      fieldScrollTimer = setTimeout(function(){ noteFieldSmooth(el); },
+                                    kbWasOpen ? 60 : 380);
     });
   });
 
