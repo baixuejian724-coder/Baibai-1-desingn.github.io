@@ -1617,6 +1617,33 @@ body.boot .fx-dawn{opacity:0}
      complete today page; no boot-in content animation. */
   body{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);
     background-attachment:fixed}
+
+  /* note save bar: hide scrolling down, jelly back scrolling up */
+  .note-paper .note-save-bar{transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s ease}
+  .note-paper .note-save-bar.save-bar-hidden{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+  body.kb-open .note-paper .note-save-bar.save-bar-hidden{transform:translateX(-50%) translateY(calc(100% + 28px))}
+  .note-pdf-btn{flex:0 0 auto}
+  .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
+    border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
+  @media (prefers-reduced-motion: reduce){.note-paper .note-save-bar{transition:none}}
+  /* PDF print: only the quiet-time sheet, paper format */
+  #notePrint{display:none}
+  @media print{
+    @page{size:A4;margin:18mm 16mm}
+    body{background:#fff !important}
+    body>*{display:none !important}
+    body>#notePrint{display:block !important;color:#222;font-family:"Songti SC","STSong",serif}
+    .np-title{text-align:center;font-size:24pt;font-weight:700;letter-spacing:.18em;margin:0 0 6pt}
+    .np-rule{width:36pt;height:1pt;background:#8fa0c0;margin:0 auto 18pt}
+    .np-top{display:flex;gap:24pt}
+    .np-top .np-field{flex:1}
+    .np-field{margin-bottom:14pt;break-inside:avoid}
+    .np-label{font-size:10.5pt;font-weight:700;color:#555;letter-spacing:.08em;margin-bottom:3pt}
+    .np-label b{color:#7d8fb3;margin-right:7pt}
+    .np-value{font-size:12.5pt;line-height:1.85;white-space:pre-wrap;word-break:break-word;
+      border-bottom:.6pt solid #ccc;padding-bottom:5pt;min-height:20pt}
+    .np-foot{text-align:right;font-size:9.5pt;color:#888;letter-spacing:.1em;margin-top:10pt}
+  }
 </style>
 <noscript><style>#bootSplash{display:none}</style></noscript>
 </head>
@@ -1991,6 +2018,7 @@ var BOOKS = [["创世记",50],["出埃及记",40],["利未记",27],["民数记",
     <div class="note-actions note-save-bar">
       <button class="primary-btn" id="noteSave" type="button">保存</button>
       <button class="ghost-btn" id="noteNew" type="button">新建</button>
+      <button class="ghost-btn note-pdf-btn" id="notePdf" type="button">导出PDF</button>
     </div>
   </section>
 
@@ -2001,6 +2029,7 @@ var BOOKS = [["创世记",50],["出埃及记",40],["利未记",27],["民数记",
 </main>
 </div>
 
+<div id="notePrint" aria-hidden="true"></div>
 <nav class="tabbar" aria-label="主导航">
   <span class="tab-slider" aria-hidden="true"></span>
   <button class="tab active" type="button" data-page="today" aria-label="今日" aria-current="page">
@@ -3234,7 +3263,8 @@ function noteRenderList(){
     return '<div class="note-item"><button class="note-item-main" type="button" data-note-open="'+n.id+'">'
       + '<div class="note-item-date">'+escHtml(n.date||"")+'<span class="note-filled-count">已填 '+filled+'/10 项</span></div>'
       + (sub ? '<div class="note-item-sub">'+escHtml(sub)+'</div>' : '')
-      + '</button><button class="note-del" type="button" data-note-del="'+n.id+'" aria-label="删除">✕</button></div>';
+      + '</button><button class="note-pdf" type="button" data-note-pdf="'+n.id+'">PDF</button>'
+      + '<button class="note-del" type="button" data-note-del="'+n.id+'" aria-label="删除">✕</button></div>';
   }).join("");
   var opens = box.querySelectorAll("[data-note-open]");
   for(var i=0;i<opens.length;i++) opens[i].addEventListener("click", function(){
@@ -3244,6 +3274,35 @@ function noteRenderList(){
   for(var j=0;j<dels.length;j++) dels[j].addEventListener("click", function(){
     noteDelete(this.getAttribute("data-note-del"));
   });
+  var pdfs = box.querySelectorAll("[data-note-pdf]");
+  for(var k=0;k<pdfs.length;k++) pdfs[k].addEventListener("click", function(){
+    var n = noteLoadAll().filter(function(x){ return x.id===this.getAttribute("data-note-pdf"); }, this)[0];
+    if(n) noteExportPdf(n);
+  });
+}
+
+function noteExportPdf(n){
+  var labels = [["light","亮光经文"],["aboutGod","1 关于神"],["aboutMe","2 关于我"],["sin","3 罪恶"],
+    ["promise","4 应许"],["command","5 命令"],["example","6 榜样"],["confess","7 认罪"],
+    ["attitude","8 态度"],["thanks","9 感谢"],["prayer","10 祈求"]];
+  function field(label, v){
+    return '<div class="np-field"><div class="np-label">'+escHtml(label)+'</div>'
+      + '<div class="np-value">'+escHtml(v||"")+'</div></div>';
+  }
+  var dateTxt = n.date || "";
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateTxt);
+  if(m) dateTxt = m[1]+"年"+(+m[2])+"月"+(+m[3])+"日";
+  document.getElementById("notePrint").innerHTML =
+    '<div class="np-title">单独会主笔记</div><div class="np-rule"></div>'
+    + '<div class="np-top">' + field("日期", dateTxt) + field("经文", n.scripture) + '</div>'
+    + labels.map(function(x){ return field(x[1], n[x[0]]); }).join("")
+    + '<div class="np-foot">Quiet Time with God</div>';
+  var oldTitle = document.title;
+  document.title = "单独会主笔记" + (n.date ? " " + n.date : "");
+  setTimeout(function(){
+    window.print();
+    setTimeout(function(){ document.title = oldTitle; }, 500);
+  }, 60);
 }
 function noteOpen(id){
   var n = noteLoadAll().filter(function(x){ return x.id===id; })[0];
@@ -3570,6 +3629,29 @@ renderPlan(false);
   }
   document.getElementById("miniPrev").addEventListener("click", function(){ hymnStep(-1); });
   document.getElementById("miniNext").addEventListener("click", function(){ hymnStep(1); });
+
+
+  /* note save bar: down-scroll hides, up-scroll jelly back; top/keyboard keeps visible */
+  var saveBarEl = document.querySelector(".note-save-bar");
+  var lastY = window.scrollY, acc = 0, ticking = false;
+  function saveBarShow(show){ if(saveBarEl) saveBarEl.classList.toggle("save-bar-hidden", !show); }
+  window.addEventListener("scroll", function(){
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var y = window.scrollY, d = y - lastY; lastY = y;
+      if(curPage !== "notes" || document.body.classList.contains("kb-open") || y < 80){ acc = 0; saveBarShow(true); return; }
+      if((d > 0) !== (acc > 0)) acc = 0;
+      acc += d;
+      if(acc > 36){ saveBarShow(false); acc = 0; }
+      else if(acc < -24){ saveBarShow(true); acc = 0; }
+    });
+  }, {passive:true});
+  document.getElementById("notePdf").addEventListener("click", function(){
+    var data = noteCollect();
+    if(!noteHasContent(data)){ toast("先写一点内容"); return; }
+    noteExportPdf(data);
+  });
 
   /* keyboard: keep note save bar above keyboard */
   if(window.visualViewport){
