@@ -1712,6 +1712,13 @@ body.boot .fx-dawn{opacity:0}
   .tab-slider{top:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:10px;
     width:calc((100% - 20px - 16px)/5)}
   .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+  /* fix: big chapter title never under sticky bar; tabbar minimal bottom space */
+  .reader-bar{position:relative;top:auto;margin-bottom:14px}
+  #textView .chapter-head,#chapterView .chapter-head{margin-top:4px;line-height:1.25}
+  .tabbar{padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+  .tabbar .tab{padding:5px 0 3px}
+  .tab-slider{top:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 </style>
 <noscript><style>#bootSplash{display:none}
   /* top spacing tightened: title close under status bar */
