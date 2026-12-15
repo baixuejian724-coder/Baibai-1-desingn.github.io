@@ -25,6 +25,14 @@ body.boot .fx-dawn{opacity:0}
 @media (prefers-reduced-motion: reduce){#bootSplash{transition:none}}
 
 input:focus,textarea:focus,select:focus{outline:none!important;box-shadow:none!important}
+
+.verse-study{margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:rgba(120,135,180,.08);border:1px solid rgba(120,135,180,.18);font-size:14.5px;line-height:1.75}
+.verse-study h4{margin:0 0 8px;font-size:13px;letter-spacing:.14em;color:var(--accent)}
+.verse-study .comm{white-space:pre-wrap;word-break:break-word;max-height:46vh;overflow-y:auto}
+.xref-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.xref-chip{border:1px solid rgba(120,135,180,.35);background:rgba(255,255,255,.65);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.study-src{margin-top:10px;font-size:11px;opacity:.55}
+.study-copy{margin-top:10px;border:none;border-radius:999px;padding:7px 16px;background:var(--accent-soft);cursor:pointer;font-size:13px}
 </style>
 <script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2849,7 +2857,7 @@ function showChapter(b, c){
     var hit = (pendingHit && pendingHit.b===b && pendingHit.c===c) ? pendingHit : null;
     for(var v=0;v<verses.length;v++){
       var vt = escHtml(verses[v]);
-      if(hit && hit.v===v+1)
+      if(hit && hit.kw && hit.v===v+1)
         vt = vt.split(escHtml(hit.kw)).join("<mark>"+escHtml(hit.kw)+"</mark>");
       html += '<p class="verse'+(hit&&hit.v===v+1?" hit":"")+'" data-verse="'+(v+1)+
         '"><sup>'+(v+1)+'</sup>'+vt+'</p>';
@@ -2877,13 +2885,65 @@ function showChapter(b, c){
         var n = parseInt(this.getAttribute("data-verse"),10);
         var text = verses[n-1] + "（" + BOOKS[b][0] + " " + c + ":" + n + "）";
         if(window.noteSheetIsOpen && noteSheetIsOpen()){ noteSheetFillLight(text); return; }
-        if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(
-            function(){ toast("已复制 " + BOOKS[b][0] + " " + c + ":" + n); },
-            function(){ toast("复制失败，请长按经文复制"); });
-        } else toast("复制失败，请长按经文复制");
+        toggleStudy(row,b,c,n,verses);
       });
     }
+  });
+}
+
+
+/* ---------- 注释 + 串珠 ---------- */
+var ENGS=["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1Sam","2Sam","1Kgs","2Kgs","1Chr","2Chr","Ezra","Neh","Esth","Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam","Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab","Zeph","Hag","Zech","Mal","Matt","Mark","Luke","John","Acts","Rom","1Cor","2Cor","Gal","Eph","Phil","Col","1Thess","2Thess","1Tim","2Tim","Titus","Phlm","Heb","Jas","1Pet","2Pet","1John","2John","3John","Jude","Rev"];
+var xrefCache={}, commCache={};
+function loadXref(i,cb){
+  if(xrefCache[i]){cb(xrefCache[i]);return;}
+  var sc=document.createElement("script");
+  sc.src="assets/xref-"+pad(i)+".js";
+  sc.onload=function(){xrefCache[i]=window.__xrefData||{};cb(xrefCache[i]);};
+  sc.onerror=function(){cb({});};
+  document.head.appendChild(sc);
+}
+function toggleStudy(row,b,c,n,verses){
+  var old=row.nextElementSibling;
+  if(old&&old.classList.contains("verse-study")){old.remove();return;}
+  var olds=document.querySelectorAll(".verse-study");
+  for(var i=0;i<olds.length;i++) olds[i].remove();
+  var panel=document.createElement("div");
+  panel.className="verse-study";
+  panel.innerHTML='<h4>注释 · '+BOOKS[b][0]+' '+c+':'+n+'</h4><div class="comm">正在加载注释…</div>'+
+    '<h4 style="margin-top:14px">串珠</h4><div class="xref-chips">正在加载…</div>'+
+    '<button class="study-copy" type="button">复制本节</button>'+
+    '<div class="study-src">注释：信望爱站注释（信望爱资讯中心，GFDL）· 串珠：OpenBible.info（CC BY）</div>';
+  row.after(panel);
+  panel.querySelector(".study-copy").addEventListener("click",function(){
+    var text=verses[n-1]+"（"+BOOKS[b][0]+" "+c+":"+n+"）";
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){toast("已复制 "+BOOKS[b][0]+" "+c+":"+n);});
+  });
+  var commEl=panel.querySelector(".comm");
+  var key=b+":"+c+":"+n;
+  function showComm(t){commEl.textContent=t||"本节暂无注释。";}
+  if(commCache[key]) showComm(commCache[key]);
+  else fetch("https://bible.fhl.net/json/sc.php?engs="+ENGS[b]+"&chap="+c+"&sec="+n+"&gb=1")
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var t=(j.record&&j.record[0])?((j.record[0].title?j.record[0].title+"\n":"")+ (j.record[0].com_text||"")):"";
+      commCache[key]=t; showComm(t);
+    }).catch(function(){showComm("注释加载失败，请检查网络。");});
+  loadXref(b,function(data){
+    var chips=panel.querySelector(".xref-chips");
+    var list=data[c+":"+n]||[];
+    if(!list.length){chips.textContent="本节暂无串珠。";return;}
+    chips.innerHTML="";
+    list.forEach(function(x){
+      var btn=document.createElement("button");
+      btn.className="xref-chip"; btn.type="button";
+      btn.textContent=BOOKS[x[0]][0]+" "+x[1]+":"+x[2]+(x[3]>x[2]?"-"+x[3]:"");
+      btn.addEventListener("click",function(){
+        pendingHit={b:x[0],c:x[1],v:x[2],kw:""};
+        showChapter(x[0],x[1]);
+      });
+      chips.appendChild(btn);
+    });
   });
 }
 
