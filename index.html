@@ -8,11 +8,13 @@
 html{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);min-height:100%}
 html[data-theme="dark"]{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
 body{margin:0;background:transparent}
-/* cold start: iOS startup image -> today page, one soft fade only.
-   No web splash layer (no second icon), no card bounce/stagger on boot. */
-/* no whole-page fade: opacity on body forces full repaint and reads as a hitch */
-body.boot .ambient,body.boot::before,body.boot::after{animation:none !important}
-body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .stats,body.boot .page .page-head,body.boot .page .hint,body.boot .fx-verse,body.boot .fx-dawn,body.boot .fx-dawn::before{animation:none !important}
+/* cold start: iOS startup image crossfades onto this exact gradient.
+   Content starts invisible so the startup icon never ghosts over cards;
+   after ~250ms it fades/rises in as one intentional reveal (boot-in). */
+body.boot .ambient,body.boot::before,body.boot::after{animation:none !important;opacity:0}
+body.boot .page,body.boot .tabbar{opacity:0}
+body.boot .page .hero,body.boot .page .card,body.boot .page .stats,body.boot .page .page-head,body.boot .page .hint,body.boot .fx-verse,body.boot .fx-dawn,body.boot .fx-dawn::before{animation:none !important}
+body.boot .fx-dawn{opacity:0}
 
 </style>
 <script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
@@ -1601,7 +1603,26 @@ body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .sta
     transition:transform .45s cubic-bezier(.34,1.3,.5,1),visibility 0s linear .45s}
   .note-sheet.open{visibility:visible;transform:translate(-50%,0);
     transition:transform .45s cubic-bezier(.34,1.3,.5,1),visibility 0s}
+
+  /* boot reveal: page background = startup-image gradient exactly, so the
+     iOS crossfade lands on the same colors; content floats in after. */
+  body{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);
+    background-attachment:fixed}
+  @keyframes bootReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes bootCard{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  body.boot-in .page{animation:bootReveal .6s cubic-bezier(.22,.61,.36,1) both !important}
+  body.boot-in .tabbar{animation:bootReveal .6s cubic-bezier(.22,.61,.36,1) both}
+  body.boot-in #page-today .hero,body.boot-in #page-today .card{
+    animation:bootCard .6s cubic-bezier(.22,.61,.36,1) both !important}
+  body.boot-in #page-today main>*:nth-child(1){animation-delay:.04s !important}
+  body.boot-in #page-today main>*:nth-child(2){animation-delay:.08s !important}
+  @media (prefers-reduced-motion: reduce){
+    body.boot .page,body.boot .tabbar{opacity:1}
+    body.boot-in .page,body.boot-in .tabbar,
+    body.boot-in #page-today .hero,body.boot-in #page-today .card{animation:none !important}
+  }
 </style>
+<noscript><style>body.boot .page,body.boot .tabbar{opacity:1}</style></noscript>
 </head>
 <body class="boot">
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
@@ -3651,6 +3672,21 @@ renderPlan(false);
   });
 })();
 </script>
-<script>(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove("boot");});});})();</script>
+<script>(function(){
+  /* hold content invisible ~250ms so the iOS startup image finishes its
+     crossfade on the matching gradient, then reveal in 600ms */
+  var reduced = false;
+  try{ reduced = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  if(reduced){ document.body.classList.remove("boot"); return; }
+  setTimeout(function(){
+    document.body.classList.add("boot-in");
+    setTimeout(function(){
+      document.querySelectorAll(".fx-go,.fx-verse").forEach(function(el){
+        el.classList.remove("fx-go","fx-verse");
+      });
+      document.body.classList.remove("boot","boot-in");
+    }, 750);
+  }, 250);
+})();</script>
 </body>
 </html>
