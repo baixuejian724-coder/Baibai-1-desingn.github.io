@@ -1198,6 +1198,156 @@
     .tab-slider{background:linear-gradient(135deg,#3a4660,#433f63 58%,#354a5e);
       box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(140,158,196,.36)}}
 
+
+  /* ===== ui pass 4 2026-12-15: worth-doing batch (cool v26 kept) ===== */
+  /* 1 today: greet quiet, verse is the hero; one dark exit; plan expands full row */
+  .dateline{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:500}
+  .greet{font-family:inherit;font-size:14.5px;font-weight:500;line-height:1.5;
+    margin:3px 0 20px;color:var(--muted);letter-spacing:.02em}
+  .verse-text{font-size:25px}
+  .secondary-btn{font-weight:600}
+  #planList{align-items:start}
+  .plan-option.expanded{grid-column:1/-1;box-shadow:none}
+  .plan-option.expanded .po-head{flex-direction:row;align-items:center;min-height:52px;gap:10px}
+  .plan-option.expanded .po-meta{margin-left:auto}
+  .plan-option.expanded .po-go{margin-top:0}
+  .plan-option.expanded .po-detail-body{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;
+    padding:6px 14px 14px}
+  .plan-option.expanded .po-start{grid-column:1/-1}
+  .plan-option .po-row{font-size:12px;padding:6px 0 0}
+
+  /* 2 reader: search collapsed into top bar, thin progress, verses up */
+  .reader-search-toggle{font-size:19px;padding:0 12px}
+  .reader-search-toggle[aria-expanded="true"]{background:var(--accent-soft);
+    border-color:rgba(90,105,150,.55);color:var(--gold-ink)}
+  #textView .chapter-head{margin-top:2px}
+  #textView .chapter-sub{margin-bottom:6px}
+  .read-progress{margin-top:6px}
+  .read-progress .bar{height:3px;margin-top:0}
+  .read-progress .bar-note{font-size:11px;margin-top:5px}
+  .reader-tools{margin-top:10px}
+  .bookmark-bar{margin-top:10px}
+  .bookmark-bar .bar-btn{height:40px}
+  #verses{margin-top:10px !important}
+  .verse{border-radius:10px;transition:background-color .35s var(--ease-out)}
+  .verse.copied-flash{background:var(--accent-soft)}
+  .book-jump{display:flex;gap:8px;margin-top:12px}
+  .jump-chip{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600;
+    cursor:pointer;box-shadow:none}
+  .jump-chip:active{transform:scale(.97)}
+  .testament{scroll-margin-top:110px}
+
+  /* 3 hymns: library first, upload folded, playing row lit */
+  .hymn-upload summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+    font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.03em;min-height:44px}
+  .hymn-upload summary::-webkit-details-marker{display:none}
+  .hymn-upload summary::before{content:"✚";color:#8a93a8;font-size:13px}
+  .hymn-upload summary span{margin-left:auto;font-family:inherit;font-size:12px;font-weight:500;
+    color:var(--muted);letter-spacing:0}
+  .hymn-upload summary::after{content:"›";color:var(--muted);transition:transform .3s var(--ease-out)}
+  .hymn-upload[open] summary::after{transform:rotate(90deg)}
+  .hymn-upload[open] summary span{display:none}
+  .hymn-item.playing{background:var(--accent-soft);border-color:rgba(90,105,150,.55)}
+  .hymn-item.playing .hymn-name{color:var(--gold-ink)}
+  .hymn-item.playing .hymn-play{background:linear-gradient(135deg,#dfe6f2,#e2def0);
+    border-color:rgba(90,105,150,.55);color:#2e3442}
+  .hymn-item.playing.paused{background:var(--card)}
+  @media (prefers-color-scheme: dark){
+    .hymn-item.playing .hymn-play{background:linear-gradient(135deg,#3a4660,#433f63);color:#eceae6}}
+
+  /* 4 notes: sticky save bar, filled marks, history entry up top */
+  .notes-head{display:flex;align-items:flex-end;gap:12px}
+  .notes-head h1{flex:1}
+  .history-jump{min-height:40px;padding:0 16px;font-size:13px;margin-bottom:4px}
+  #noteHistorySection{scroll-margin-top:24px}
+  .note-paper .note-save-bar{position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
+    z-index:6;margin:16px -6px 0;padding:10px;border-radius:20px;
+    background:var(--bar-bg);border:1px solid var(--line);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+    box-shadow:0 12px 30px rgba(38,48,72,.16)}
+  .note-field.filled label{color:var(--ink)}
+  .note-field.filled label::after{content:"";display:inline-block;width:6px;height:6px;
+    border-radius:50%;background:#7d8fb3;margin-left:8px;vertical-align:2px}
+
+  /* 5 checkin week strip + calendar swipe/tap */
+  .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+  .week-day{display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .week-day .wd-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:14px;font-weight:600;color:var(--ink);
+    border:1px solid var(--line);background:var(--card-strong);font-variant-numeric:tabular-nums}
+  .week-day.checked .wd-dot{background:#2e3442;color:#f2f4f8;border-color:transparent}
+  .week-day.today .wd-dot{box-shadow:inset 0 0 0 2px #8fa0c0}
+  .week-day.today{color:var(--gold-ink);font-weight:700}
+  .week-day.future{opacity:.45}
+  @media (prefers-color-scheme: dark){
+    .week-day.checked .wd-dot{background:#dfe6f2;color:#1c1e24}}
+  .week-card .sub{margin-top:12px;text-align:center}
+  button.cal-day{appearance:none;border:none;background:none;font-family:inherit;cursor:pointer;
+    padding:0;min-height:44px}
+  .cal-day.selected{outline:2px solid #8fa0c0;outline-offset:1px}
+  .cal-detail{margin:14px 2px 0;font-size:13px;color:var(--muted);text-align:center;min-height:20px}
+  .cal-grid{touch-action:pan-y}
+
+  /* 6 mini player: name room + seekable bar; note sheet fade hint */
+  .mini-player.expanded{width:min(264px,calc(100vw - 28px))}
+  .mini-row{gap:6px}
+  .mini-btn{width:40px;height:40px;flex:0 0 auto}
+  .mini-collapse,.mini-close{width:30px;height:44px;flex:0 0 auto}
+  .mini-name{font-size:14px}
+  .mini-bar{position:relative;height:22px;margin-top:4px;background:none;overflow:visible;
+    cursor:pointer;touch-action:none;border-radius:99px}
+  .mini-bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;
+    transform:translateY(-50%);border-radius:99px;background:var(--line)}
+  .mini-bar i{position:absolute;left:0;top:50%;height:4px;transform:translateY(-50%);
+    border-radius:99px;background:linear-gradient(90deg,#7d8fb3,#a79bc0)}
+  .mini-bar::after{content:"";position:absolute;top:50%;left:var(--seek-x,0%);width:14px;height:14px;
+    border-radius:50%;background:#fff;border:1px solid rgba(90,105,150,.55);
+    transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(38,48,72,.25);opacity:0;
+    transition:opacity .2s var(--ease-out)}
+  .mini-bar:hover::after,.mini-bar.seeking::after,.mini-bar:focus-visible::after{opacity:1}
+  .note-sheet{position:fixed}
+  .note-sheet-fade{position:absolute;left:0;right:0;bottom:58px;height:44px;z-index:2;
+    pointer-events:none;opacity:1;transition:opacity .25s var(--ease-out);
+    background:linear-gradient(to bottom,transparent,var(--card))}
+  .note-sheet.at-bottom .note-sheet-fade{opacity:0}
+
+  /* 7 residual warm -> cool; empty states; list items flat */
+  .hero::before{background:linear-gradient(90deg,#b9c2d4 0 16.6%,#c6c9d6 16.6% 33.3%,#aec0d4 33.3% 50%,#b9b3cd 50% 66.6%,#aac2c9 66.6% 83.3%,#c3c9d9 83.3% 100%)}
+  .hero::after{background:
+    linear-gradient(#a8b0c0,#a8b0c0) center/2px 100% no-repeat,
+    linear-gradient(#a8b0c0,#a8b0c0) center 32%/100% 2px no-repeat;opacity:.45}
+  .card h2::before,.page-head h1::after,.testament::before{color:#8a93a8}
+  .book-btn::before{background:linear-gradient(180deg,#a79bc0,#93a9bd)}
+  .book-btn:nth-child(4n+2)::before{background:linear-gradient(180deg,#93a9bd,#a79bc0)}
+  .book-btn:nth-child(4n+3)::before{background:linear-gradient(180deg,#8fa0c0,#aac2c9)}
+  .book-btn:nth-child(4n)::before{background:linear-gradient(180deg,#b9b3cd,#8fa0c0)}
+  .bm-item .bm-name::before{color:#8a93a8}
+  .bm-del{background:var(--card-strong);color:var(--muted);border:1px solid var(--line);box-shadow:none}
+  .hymn-badge{border-color:rgba(90,105,150,.45)}
+  .hymn-play,.mini-btn,.mini-ball{border-color:rgba(90,105,150,.45)}
+  .mini-ball{box-shadow:0 10px 28px rgba(38,48,72,.18)}
+  .mini-player.playing .mini-ball{animation-name:miniPulseCool}
+  @keyframes miniPulseCool{0%,100%{box-shadow:0 10px 28px rgba(38,48,72,.18),0 0 0 0 rgba(125,143,179,.35)}
+    50%{box-shadow:0 10px 28px rgba(38,48,72,.18),0 0 0 9px rgba(125,143,179,0)}}
+  .spark{box-shadow:0 0 8px rgba(143,160,192,.8),0 0 2px rgba(143,160,192,.9)}
+  .search-hit .ref{color:var(--gold-ink)}
+  .chapter-btn:hover{color:var(--gold-ink)}
+  .empty-state{display:flex;flex-direction:column;align-items:center;gap:5px;
+    text-align:center;color:var(--muted);padding:30px 12px;font-size:14px;line-height:1.6}
+  .empty-state .empty-icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:19px;color:#8a93a8;
+    background:var(--card-strong);margin-bottom:4px}
+  .empty-state small{font-size:12.5px;color:var(--faint)}
+  .hymn-item,.note-item,.book-btn,.chapter-btn,.search-hit,.bm-item,.plan-option{
+    box-shadow:none;border:1px solid var(--line)}
+  .book-btn:hover,.search-hit:hover,.bm-item:hover,.plan-option:hover{box-shadow:none}
+  .chapter-btn.current{box-shadow:none}
+  @media (prefers-reduced-motion: reduce){
+    .mini-player.playing .mini-ball{animation:none !important}
+    .verse{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1266,9 +1416,15 @@
   </section>
 
   <section class="stats" aria-label="打卡统计">
-    <div class="stat"><div class="num"><span class="flame">🔥</span><span id="statStreak">0</span></div><div class="lbl">连续天数</div></div>
+    <div class="stat"><div class="num"><span id="statStreak">0</span></div><div class="lbl">连续天数</div></div>
     <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">累计打卡</div></div>
     <div class="stat"><div class="num" id="statMonth">0</div><div class="lbl">本月打卡</div></div>
+  </section>
+
+  <section class="card week-card" aria-label="本周打卡">
+    <h2>本周</h2>
+    <div class="week-strip" id="weekStrip"></div>
+    <p class="sub" id="weekNote"></p>
   </section>
 
 </main>
@@ -1290,6 +1446,7 @@
       <span><span class="dot gold"></span>已打卡</span>
       <span><span class="dot ring"></span>今天</span>
     </div>
+    <p class="cal-detail" id="calDetail">点按日期查看当天状态 · 左右滑动翻月</p>
   </section>
 
 </main>
@@ -1300,12 +1457,17 @@
   <div class="reader-bar">
     <button class="bar-btn" id="readerBack" type="button">‹ 返回</button>
     <div class="reader-title" id="readerTitle">圣经</div>
+    <button class="bar-btn reader-search-toggle" id="readerSearchToggle" type="button" aria-label="搜索本卷经文" aria-expanded="false" style="visibility:hidden">⌕</button>
     <button class="bar-btn" id="fontDown" type="button" aria-label="减小字号">A-</button>
     <button class="bar-btn" id="fontUp" type="button" aria-label="增大字号">A+</button>
   </div>
 
   <section id="bookView" aria-label="书卷目录">
     <input class="reader-search" id="bookSearch" type="search" placeholder="搜索书卷，如：诗篇、约翰福音" aria-label="搜索书卷" />
+    <div class="book-jump" id="bookJump" aria-label="快速定位">
+      <button class="jump-chip" type="button" data-jump="old">旧约 39 卷</button>
+      <button class="jump-chip" type="button" data-jump="new">新约 27 卷</button>
+    </div>
     <div id="bookmarkSection" hidden>
       <div class="testament">我的书签<span>收藏的章节</span></div>
       <div class="bm-list" id="bookmarkList"></div>
@@ -1326,7 +1488,7 @@
       <div class="bar" style="margin-top:0"><i id="readProgressBar"></i></div>
       <div class="bar-note"><span id="readProgressNote"></span><span id="readProgressPct"></span></div>
     </div>
-    <div class="reader-tools">
+    <div class="reader-tools" id="readerTools" hidden>
       <input class="reader-search" id="verseSearch" type="search" placeholder="在本卷搜索经文关键词" aria-label="在本卷搜索经文" />
       <button class="bar-btn" id="verseSearchBtn" type="button">搜索</button>
     </div>
@@ -1371,6 +1533,7 @@
       <div class="note-field"><label for="sheet-note-prayer"><b>10</b>祈求</label><textarea class="note-area" id="sheet-note-prayer" rows="1" data-note-sheet="prayer"></textarea></div>
     <div class="note-foot">Quiet Time with God</div>
   </div>
+  <div class="note-sheet-fade" aria-hidden="true"></div>
   <div class="note-actions">
     <button class="primary-btn" id="sheetNoteSave" type="button">保存</button>
     <button class="ghost-btn" id="sheetNoteNew" type="button">新建</button>
@@ -1381,8 +1544,16 @@
 <main class="wrap">
   <div class="page-head"><h1>诗歌</h1></div>
 
-  <section class="card" aria-label="上传诗歌">
-    <h2>上传诗歌</h2>
+  <section class="card" aria-label="诗歌库">
+    <h2>诗歌库</h2>
+    <p class="sub" id="hymnCount"></p>
+    <input class="reader-search" id="hymnSearch" type="search" placeholder="搜索歌名或歌词" aria-label="搜索诗歌" style="margin-top:10px" />
+    <div class="hymn-list" id="hymnList"></div>
+  </section>
+
+  <section class="card hymn-upload-card" aria-label="上传诗歌">
+    <details class="hymn-upload" id="hymnUpload">
+    <summary>上传诗歌<span>点开添加</span></summary>
     <div class="hymn-form">
       <label class="hymn-file"><b>选择音频</b><span id="hymnFileName">mp3 / m4a / wav</span>
         <input type="file" id="hymnFile" accept="audio/*,.mp3,.m4a,.wav" /></label>
@@ -1390,13 +1561,7 @@
       <textarea class="hymn-textarea" id="hymnLyrics" placeholder="歌词" aria-label="歌词"></textarea>
       <button class="primary-btn" id="hymnAdd" type="button">保存到诗歌库</button>
     </div>
-  </section>
-
-  <section class="card" aria-label="诗歌库">
-    <h2>诗歌库</h2>
-    <p class="sub" id="hymnCount"></p>
-    <input class="reader-search" id="hymnSearch" type="search" placeholder="搜索歌名或歌词" aria-label="搜索诗歌" style="margin-top:10px" />
-    <div class="hymn-list" id="hymnList"></div>
+    </details>
   </section>
 </main>
 </div>
@@ -1404,7 +1569,7 @@
 
 <div class="page" id="page-notes" hidden>
 <main class="wrap">
-  <div class="page-head"><h1>笔记</h1></div>
+  <div class="page-head notes-head"><h1>笔记</h1><button class="ghost-btn history-jump" id="noteHistoryJump" type="button">历史笔记 ↓</button></div>
 
   <section class="card note-paper" aria-label="单独会主笔记">
     <div class="note-title">单独会主笔记</div>
@@ -1425,13 +1590,13 @@
       <div class="note-field"><label for="note-thanks"><b>9</b>感谢</label><textarea class="note-area" id="note-thanks" rows="1" data-note="thanks"></textarea></div>
       <div class="note-field"><label for="note-prayer"><b>10</b>祈求</label><textarea class="note-area" id="note-prayer" rows="1" data-note="prayer"></textarea></div>
     <div class="note-foot">Quiet Time with God</div>
-    <div class="note-actions">
+    <div class="note-actions note-save-bar">
       <button class="primary-btn" id="noteSave" type="button">保存</button>
       <button class="ghost-btn" id="noteNew" type="button">新建</button>
     </div>
   </section>
 
-  <section class="card" aria-label="笔记历史">
+  <section class="card" id="noteHistorySection" aria-label="笔记历史">
     <h2>历史笔记</h2>
     <div class="note-list" id="noteList"></div>
   </section>
@@ -1479,7 +1644,7 @@
       <button class="mini-collapse" id="miniCollapse" type="button" aria-label="收起播放器">▾</button>
       <button class="mini-close" id="miniClose" type="button" aria-label="关闭播放器">✕</button>
     </div>
-    <div class="mini-bar"><i id="miniBarFill"></i></div>
+    <div class="mini-bar" id="miniBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="miniBarFill"></i></div>
   </div>
 </div>
 <audio id="hymnAudio" preload="metadata"></audio>
@@ -1893,7 +2058,8 @@ function renderCalendar(animate){
     }
     if(k === todayKey) cls += " today";
     if(date > today) cls += " future";
-    html += '<div class="'+cls+'"'+style+'>'+d+'</div>';
+    if(typeof calSelected !== "undefined" && calSelected === k) cls += " selected";
+    html += '<button type="button" class="'+cls+'" data-date="'+k+'" aria-label="'+k+'"'+style+'>'+d+'</button>';
   }
   document.getElementById("calGrid").innerHTML = html;
 }
@@ -1916,7 +2082,7 @@ function sparks(anchor){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var r = anchor.getBoundingClientRect();
   var cx = r.left + r.width/2, cy = r.top + r.height/2;
-  var colors = ["#d9b45c","#c9a86a","#e8cd84","#f2e2b6"];
+  var colors = ["#8fa0c0","#a79bc0","#93a9bd","#c3cbdd"];
   for(var i=0;i<22;i++){
     var s = document.createElement("div");
     s.className = "spark";
@@ -1976,6 +2142,10 @@ function setReaderMode(mode, title){
   document.getElementById("readerTitle").textContent = title;
   document.getElementById("fontDown").style.visibility = mode==="text" ? "visible" : "hidden";
   document.getElementById("fontUp").style.visibility = mode==="text" ? "visible" : "hidden";
+  var st = document.getElementById("readerSearchToggle");
+  if(st) st.style.visibility = mode==="text" ? "visible" : "hidden";
+  if(mode!=="text"){ var rt=document.getElementById("readerTools"); if(rt) rt.hidden = true;
+    if(st) st.setAttribute("aria-expanded","false"); }
   window.scrollTo(0,0);
 }
 var PAGES = ["today","read","hymns","notes","checkin","calendar"];
@@ -2068,10 +2238,10 @@ function renderBookList(filter){
       items += '<button class="book-btn'+(r&&r.b===i?" current":"")+'" type="button" data-book="'+i+'">' +
         '<span class="bn">'+BOOKS[i][0]+'</span><span class="bc">共 '+BOOKS[i][1]+' 章</span></button>';
     }
-    if(items) html += '<div class="testament">'+g[0]+'<span>'+(g[2]-g[1])+' 卷</span></div><div class="book-grid">'+items+'</div>';
+    if(items) html += '<div class="testament" id="testament-'+(g[1]===0?"old":"new")+'">'+g[0]+'<span>'+(g[2]-g[1])+' 卷</span></div><div class="book-grid">'+items+'</div>';
   });
   document.getElementById("bookList").innerHTML =
-    shown ? html : '<div class="reader-empty">没有找到这卷书，换个名字试试</div>';
+    shown ? html : '<div class="reader-empty empty-state"><span class="empty-icon">⌕</span><span>没有找到这卷书</span><small>换个名字，或清空搜索看全部 66 卷</small></div>';
   var btns = document.querySelectorAll("#bookList .book-btn");
   for(var j=0;j<btns.length;j++){
     btns[j].addEventListener("click", function(){
@@ -2141,7 +2311,7 @@ function showChapter(b, c){
         '"><sup>'+(v+1)+'</sup>'+vt+'</p>';
     }
     var box = document.getElementById("verses");
-    box.innerHTML = html || '<div class="reader-empty">这一章暂无经文</div>';
+    box.innerHTML = html || '<div class="reader-empty empty-state"><span class="empty-icon">✚</span><span>这一章暂无经文</span><small>返回目录换一章读</small></div>';
     box.classList.remove("fx-next","fx-prev","fx-fade");
     void box.offsetWidth;
     box.classList.add("fx-" + chapterFx);
@@ -2157,6 +2327,9 @@ function showChapter(b, c){
     var rows = box.querySelectorAll(".verse");
     for(var j=0;j<rows.length;j++){
       rows[j].addEventListener("click", function(){
+        var row = this;
+        row.classList.remove("copied-flash"); void row.offsetWidth; row.classList.add("copied-flash");
+        setTimeout(function(){ row.classList.remove("copied-flash"); }, 950);
         var n = parseInt(this.getAttribute("data-verse"),10);
         var text = verses[n-1] + "（" + BOOKS[b][0] + " " + c + ":" + n + "）";
         if(window.noteSheetIsOpen && noteSheetIsOpen()){ noteSheetFillLight(text); return; }
@@ -2248,8 +2421,8 @@ function searchVerses(){
       }
     }
     if(!hits.length){
-      box.innerHTML = '<div class="reader-empty" style="padding:18px 0">在' + BOOKS[b][0] +
-        '里没有找到「' + escHtml(kw) + '」</div>';
+      box.innerHTML = '<div class="reader-empty empty-state" style="padding:18px 0"><span class="empty-icon">⌕</span><span>在' + BOOKS[b][0] +
+        '里没有找到「' + escHtml(kw) + '」</span><small>换一个关键词再试</small></div>';
       return;
     }
     var html = '<p class="chapter-sub" style="margin:2px">在' + BOOKS[b][0] + '找到 ' +
@@ -2396,14 +2569,16 @@ function renderHymns(){
                : "";
   var box = document.getElementById("hymnList");
   if(!list.length){
-    box.innerHTML = '<div class="hymn-empty">'+(q?"无结果":"暂无诗歌")+'</div>';
+    box.innerHTML = q
+      ? '<div class="hymn-empty empty-state"><span class="empty-icon">⌕</span><span>无结果</span><small>换个歌名或歌词关键词</small></div>'
+      : '<div class="hymn-empty empty-state"><span class="empty-icon">♪</span><span>暂无诗歌</span><small>在下方「上传诗歌」添加第一首</small></div>';
     return;
   }
   box.innerHTML = list.map(function(it,i){
     var playing = hymnPlayingId===it.id && !hymnAudio.paused;
     var meta = (it.hasAudio ? ("音频"+(it.duration?" · "+hymnFmt(it.duration):"")) : "歌词");
     var badge = it.shared ? '<span class="hymn-badge">共享</span>' : '<span class="hymn-badge mine">我的</span>';
-    return '<div class="hymn-item'+(hymnPlayingId===it.id?" playing":"")+'" style="animation-delay:'+(i*45)+'ms">'
+    return '<div class="hymn-item'+(hymnPlayingId===it.id?(playing?" playing":" playing paused"):"")+'" style="animation-delay:'+(i*45)+'ms">'
       + (it.hasAudio
           ? '<button class="hymn-play" type="button" data-hymn-play="'+it.id+'" aria-label="播放或暂停">'+(playing?"❚❚":"▶")+'</button>'
           : '<button class="hymn-play" type="button" data-hymn-lyrics="'+it.id+'" aria-label="查看歌词">词</button>')
@@ -2428,6 +2603,8 @@ function hymnSyncMini(){
     hymnAudio.duration ? hymnFmt(hymnAudio.currentTime)+" / "+hymnFmt(hymnAudio.duration) : "";
   var fill = document.getElementById("miniBarFill");
   if(fill) fill.style.width = hymnAudio.duration ? (hymnAudio.currentTime/hymnAudio.duration*100)+"%" : "0";
+  var mbar = document.getElementById("miniBar");
+  if(mbar) mbar.setAttribute("aria-valuenow", hymnAudio.duration ? Math.round(hymnAudio.currentTime/hymnAudio.duration*100) : 0);
 }
 function hymnClampMini(){
   var el = document.getElementById("miniPlayer");
@@ -2648,6 +2825,7 @@ function noteFill(o){
     if(sh) sh.value = v;
   });
   noteAutosizeAll();
+  if(window.noteMarkFilled) noteMarkFilled();
 }
 function noteAutosize(el){
   if(!el || el.tagName!=="TEXTAREA") return;
@@ -2674,7 +2852,7 @@ function noteRenderList(){
     return (b.date||"").localeCompare(a.date||"") || (b.updatedAt||0)-(a.updatedAt||0);
   });
   var box = document.getElementById("noteList");
-  if(!list.length){ box.innerHTML = '<div class="note-empty">暂无笔记</div>'; return; }
+  if(!list.length){ box.innerHTML = '<div class="note-empty empty-state"><span class="empty-icon">✎</span><span>暂无笔记</span><small>在上方写下今天的单独会主，点保存</small></div>'; return; }
   box.innerHTML = list.map(function(n){
     var sub = (n.scripture||"").trim() || (n.light||"").trim() || "";
     return '<div class="note-item"><button class="note-item-main" type="button" data-note-open="'+n.id+'">'
@@ -2747,6 +2925,7 @@ function noteSheetFillLight(text){
   var v = cur ? cur + "\n" + text : text;
   if(sh){ sh.value = v; noteAutosize(sh); }
   if(pg){ pg.value = v; noteAutosize(pg); }
+  if(window.noteMarkFilled) noteMarkFilled();
   noteSaveDraft();
   toast("已填入亮光经文");
 }
@@ -2778,6 +2957,7 @@ function noteSheetSet(open){
         var k = this.getAttribute(sel==="[data-note]" ? "data-note" : "data-note-sheet");
         var other = document.querySelector(otherSel.replace("K", k));
         if(other && other.value !== this.value){ other.value = this.value; noteAutosize(other); }
+        if(window.noteMarkFilled) noteMarkFilled();
         noteSaveDraft();
       });
     }
@@ -2825,6 +3005,163 @@ function noteSheetSet(open){
   if(!restored) noteFill({date:noteToday()});
   noteRenderList();
 })();
+
+
+/* ===== ui pass 4: worth-doing batch wiring ===== */
+function noteMarkFilled(){
+  var inputs = document.querySelectorAll("[data-note],[data-note-sheet]");
+  for(var i=0;i<inputs.length;i++){
+    var k = inputs[i].getAttribute("data-note") || inputs[i].getAttribute("data-note-sheet");
+    var field = inputs[i].closest(".note-field");
+    if(field) field.classList.toggle("filled", k!=="date" && !!inputs[i].value.trim());
+  }
+}
+function renderWeek(){
+  var box = document.getElementById("weekStrip");
+  if(!box) return;
+  var offset = (today.getDay()+6)%7;
+  var monday = new Date(today.getFullYear(), today.getMonth(), today.getDate()-offset);
+  var html = "", count = 0;
+  for(var i=0;i<7;i++){
+    var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()+i);
+    var k = keyOf(d), cls = "week-day";
+    if(state.days[k]){ cls += " checked"; count++; }
+    if(k===todayKey) cls += " today";
+    if(d>today) cls += " future";
+    html += '<div class="'+cls+'"><span>周'+WEEK[d.getDay()]+'</span>' +
+      '<span class="wd-dot">'+(state.days[k] ? "✓" : d.getDate())+'</span></div>';
+  }
+  box.innerHTML = html;
+  var note = document.getElementById("weekNote");
+  if(note) note.textContent = "本周已打卡 " + count + " 天" +
+    (state.days[todayKey] ? " · 今天已完成" : " · 今天还没打卡");
+}
+var _renderCheckinBase = renderCheckin;
+renderCheckin = function(){ _renderCheckinBase(); renderWeek(); };
+var _renderPlanBase = renderPlan;
+renderPlan = function(showList){
+  _renderPlanBase(showList);
+  var btn = document.getElementById("continueRead");
+  var hasPlan = !!(state.plan && planById(state.plan.id));
+  if(btn) btn.className = hasPlan ? "ghost-btn secondary-btn" : "primary-btn";
+};
+/* calendar: tap a day + swipe to change month */
+var calSelected = null;
+function calShowDetail(k){
+  var el = document.getElementById("calDetail");
+  if(!el || !k) return;
+  var d = parseKey(k);
+  var label = d ? (d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 星期"+WEEK[d.getDay()]) : k;
+  if(state.days[k]){
+    var t = new Date(state.days[k]);
+    el.textContent = label + " · 已打卡 " + pad(t.getHours()) + ":" + pad(t.getMinutes());
+  } else if(k===todayKey) el.textContent = label + " · 今天，还没打卡";
+  else if(d && d>today) el.textContent = label + " · 还没到";
+  else el.textContent = label + " · 未打卡";
+}
+(function(){
+  var grid = document.getElementById("calGrid");
+  if(grid){
+    grid.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-date]");
+      if(!btn) return;
+      calSelected = btn.getAttribute("data-date");
+      var days = grid.querySelectorAll(".cal-day");
+      for(var i=0;i<days.length;i++)
+        days[i].classList.toggle("selected", days[i].getAttribute("data-date")===calSelected);
+      calShowDetail(calSelected);
+    });
+    var sx=null, sy=null;
+    grid.addEventListener("touchstart", function(e){
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+    }, {passive:true});
+    grid.addEventListener("touchend", function(e){
+      if(sx===null) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+      sx=null; sy=null;
+      if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.6){
+        calCursor.setMonth(calCursor.getMonth() + (dx<0 ? 1 : -1));
+        renderCalendar(true);
+      }
+    }, {passive:true});
+  }
+  /* reader search toggle in top bar */
+  var toggle = document.getElementById("readerSearchToggle");
+  var tools = document.getElementById("readerTools");
+  if(toggle && tools) toggle.addEventListener("click", function(){
+    tools.hidden = !tools.hidden;
+    toggle.setAttribute("aria-expanded", tools.hidden ? "false" : "true");
+    if(!tools.hidden) document.getElementById("verseSearch").focus();
+  });
+  /* book directory quick jump */
+  var jump = document.getElementById("bookJump");
+  if(jump) jump.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-jump]");
+    if(!btn) return;
+    var which = btn.getAttribute("data-jump");
+    var target = document.getElementById("testament-"+which);
+    if(!target){
+      document.getElementById("bookSearch").value = "";
+      renderBookList("");
+      target = document.getElementById("testament-"+which);
+    }
+    if(target) target.scrollIntoView({behavior: fxReduced() ? "auto" : "smooth", block:"start"});
+  });
+  /* notes history entry */
+  var hj = document.getElementById("noteHistoryJump");
+  if(hj) hj.addEventListener("click", function(){
+    var sec = document.getElementById("noteHistorySection");
+    if(sec) sec.scrollIntoView({behavior: fxReduced() ? "auto" : "smooth", block:"start"});
+  });
+  /* mini player seek: drag / tap / arrow keys, without dragging the player */
+  var bar = document.getElementById("miniBar");
+  if(bar){
+    var seeking = false;
+    function seekTo(clientX){
+      if(!hymnAudio.duration) return;
+      var r = bar.getBoundingClientRect();
+      var ratio = Math.max(0, Math.min(1, (clientX-r.left)/r.width));
+      hymnAudio.currentTime = ratio * hymnAudio.duration;
+      bar.style.setProperty("--seek-x", (ratio*100)+"%");
+      hymnSyncMini();
+    }
+    bar.addEventListener("pointerdown", function(e){
+      e.stopPropagation(); seeking = true; bar.classList.add("seeking");
+      if(bar.setPointerCapture) bar.setPointerCapture(e.pointerId);
+      seekTo(e.clientX);
+    });
+    bar.addEventListener("pointermove", function(e){ if(seeking){ e.stopPropagation(); seekTo(e.clientX); } });
+    function endSeek(e){ if(seeking){ seeking=false; bar.classList.remove("seeking"); e.stopPropagation(); } }
+    bar.addEventListener("pointerup", endSeek);
+    bar.addEventListener("pointercancel", endSeek);
+    bar.addEventListener("keydown", function(e){
+      if(!hymnAudio.duration) return;
+      if(e.key==="ArrowRight"){ hymnAudio.currentTime=Math.min(hymnAudio.duration,hymnAudio.currentTime+5); e.preventDefault(); }
+      else if(e.key==="ArrowLeft"){ hymnAudio.currentTime=Math.max(0,hymnAudio.currentTime-5); e.preventDefault(); }
+      else if(e.key==="Home"){ hymnAudio.currentTime=0; e.preventDefault(); }
+      else if(e.key==="End"){ hymnAudio.currentTime=hymnAudio.duration; e.preventDefault(); }
+      hymnSyncMini();
+    });
+    hymnAudio.addEventListener("timeupdate", function(){
+      bar.style.setProperty("--seek-x",
+        (hymnAudio.duration ? hymnAudio.currentTime/hymnAudio.duration*100 : 0)+"%");
+    });
+  }
+  /* note sheet scroll fade hint */
+  var sheetBody = document.getElementById("noteSheetBody");
+  var sheet = document.getElementById("noteSheet");
+  function sheetFade(){
+    if(!sheetBody || !sheet) return;
+    var atBottom = sheetBody.scrollTop + sheetBody.clientHeight >= sheetBody.scrollHeight - 6;
+    sheet.classList.toggle("at-bottom", atBottom);
+  }
+  if(sheetBody) sheetBody.addEventListener("scroll", sheetFade, {passive:true});
+  var _noteSheetSetBase = noteSheetSet;
+  noteSheetSet = function(open){ _noteSheetSetBase(open); if(open) setTimeout(sheetFade, 60); };
+})();
+renderWeek();
+noteMarkFilled();
+renderPlan(false);
 
 hymnLoad();
 </script>
