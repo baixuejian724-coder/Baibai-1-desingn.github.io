@@ -1733,6 +1733,15 @@ body.boot .fx-dawn{opacity:0}
   .tab-slider{top:2px;bottom:env(safe-area-inset-bottom,0px);left:10px;
     width:calc((100% - 20px - 16px)/5)}
   .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+  /* tabbar: taller, content fills evenly, no blank space */
+  .tabbar{height:calc(env(safe-area-inset-bottom,0px) + 58px);
+    padding:9px 10px env(safe-area-inset-bottom,0px);align-items:stretch}
+  .tabbar .tab{min-height:0;padding:0;gap:3px;font-size:11px;line-height:1.15;
+    justify-content:center}
+  .tabbar .tab svg{width:24px;height:24px}
+  .tab-slider{top:9px;bottom:env(safe-area-inset-bottom,0px);left:10px;
+    width:calc((100% - 20px - 16px)/5)}
+  .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}
 </style>
 <noscript><style>#bootSplash{display:none}
   /* top spacing tightened: title close under status bar */
