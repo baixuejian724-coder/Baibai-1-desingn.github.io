@@ -29,20 +29,35 @@ for (var i = 0; i < 66; i++) {
 }
 
 self.addEventListener("install", function (event) {
+  /* shell only at install: 66-book precache must not compete with first paint */
   event.waitUntil(
-    Promise.all([
-      caches.open(SHELL_CACHE).then(function (cache) {
-        return Promise.allSettled(SHELL_URLS.map(function (url) {
-          return cache.add(new Request(url, { cache: "reload" }));
-        }));
-      }),
-      caches.open(ASSET_CACHE).then(function (cache) {
-        return Promise.allSettled(BIBLE_URLS.map(function (url) {
-          return cache.add(new Request(url, { cache: "reload" }));
-        }));
-      })
-    ]).then(function () {
-      return self.skipWaiting();
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return Promise.allSettled(SHELL_URLS.map(function (url) {
+        return cache.add(new Request(url, { cache: "reload" }));
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+/* page asks at idle; cache books in small chunks with pauses */
+self.addEventListener("message", function (event) {
+  if (!event.data || event.data.type !== "precache-bible") return;
+  event.waitUntil(
+    caches.open(ASSET_CACHE).then(function (cache) {
+      var i = 0;
+      function chunk() {
+        var batch = BIBLE_URLS.slice(i, i + 6);
+        i += 6;
+        if (!batch.length) return Promise.resolve();
+        return Promise.allSettled(batch.map(function (url) {
+          return cache.match(url).then(function (hit) {
+            return hit || cache.add(url);
+          });
+        })).then(function () {
+          return new Promise(function (r) { setTimeout(r, 120); }).then(chunk);
+        });
+      }
+      return chunk();
     })
   );
 });

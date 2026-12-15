@@ -10,10 +10,10 @@ html[data-theme="dark"]{background:linear-gradient(175deg,#12151f 0%,#151926 55%
 body{margin:0;background:transparent}
 /* cold start: iOS startup image -> today page, one soft fade only.
    No web splash layer (no second icon), no card bounce/stagger on boot. */
-body.boot{animation:bootFade .45s ease-out both}
-@keyframes bootFade{from{opacity:0}to{opacity:1}}
+/* no whole-page fade: opacity on body forces full repaint and reads as a hitch */
+body.boot .ambient,body.boot::before,body.boot::after{animation:none !important}
 body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .stats,body.boot .page .page-head,body.boot .page .hint,body.boot .fx-verse,body.boot .fx-dawn,body.boot .fx-dawn::before{animation:none !important}
-@media (prefers-reduced-motion: reduce){body.boot{animation:none}}
+
 </style>
 <script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -42,7 +42,7 @@ body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .sta
 <title>圣经打卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" /></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=optional" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=optional" rel="stylesheet" /></noscript>
 <style>
   /* ===== Anime sky: sakura / lavender / mint, glass + motion everywhere ===== */
   :root{
@@ -124,7 +124,6 @@ body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .sta
   button{
     transition:transform .32s var(--spring),box-shadow .25s ease,background .25s ease,
       color .2s ease,filter .2s ease,opacity .2s ease;
-    will-change:transform;
   }
   button:hover{transform:translateY(-1.5px);filter:brightness(1.05)}
   button:active{transform:scale(.92);filter:brightness(1.08);transition-duration:.09s}
@@ -2006,7 +2005,8 @@ function renderVerse(){
   var vt = document.getElementById("verseText"), vr = document.getElementById("verseRef");
   vt.textContent = VERSES[shownIdx][0];
   vr.textContent = "—— " + VERSES[shownIdx][1];
-  [vt,vr].forEach(function(el){ el.classList.remove("fx-verse"); void el.offsetWidth; el.classList.add("fx-verse"); });
+  if(!document.body.classList.contains("boot"))
+    [vt,vr].forEach(function(el){ el.classList.remove("fx-verse"); void el.offsetWidth; el.classList.add("fx-verse"); });
 }
 renderVerse();
 document.getElementById("anotherVerse").addEventListener("click", function(){
@@ -2364,7 +2364,7 @@ function showPage(name){
   fxDawn();
   if(bar){ bar.classList.remove("fx-stretch"); void bar.offsetWidth; bar.classList.add("fx-stretch"); }
   if(name==="read") renderBookmarks();
-  if(name==="checkin") rollStatsFromZero();
+  if(name==="checkin"){ renderCheckin(); rollStatsFromZero(); }
   if(name==="hymns"){ renderHymns(); hymnLoadShared(); }
   if(name==="notes"){ noteRenderList(); noteAutosizeAll(); }
   window.scrollTo(0,0);
@@ -2772,11 +2772,6 @@ document.getElementById("readerCheckin").addEventListener("click", function(){
   updateReaderCheckin();
 });
 updateContinueBtn();
-renderBookmarks();
-
-renderPlan(false);
-renderCheckin();
-fxDawn();
 
 /* ---------- 诗歌库：音频 IndexedDB + 歌词 localStorage ---------- */
 var HYMN_LYRICS_KEY = "bible-hymn-lyrics-v1";
@@ -3402,11 +3397,14 @@ renderPlan = function(showList){
   var _noteSheetSetBase = noteSheetSet;
   noteSheetSet = function(open){ _noteSheetSetBase(open); if(open) setTimeout(sheetFade, 60); };
 })();
-renderWeek();
-noteMarkFilled();
 renderPlan(false);
-
-hymnLoad();
+/* hidden-page work deferred to idle so first paint of today page is not blocked */
+(function(){
+  var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 200); };
+  idle(function(){ renderCheckin(); }, {timeout:2000});
+  idle(function(){ noteMarkFilled(); }, {timeout:3000});
+  idle(function(){ hymnLoad(); }, {timeout:3000});
+})();
 
 /* ===== ui pass 5 wiring ===== */
 (function(){
@@ -3553,16 +3551,25 @@ hymnLoad();
     refreshing = true;
     window.location.reload();
   });
+  var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 300); };
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
-      reg.update().catch(function(){});
-      document.addEventListener("visibilitychange", function(){
-        if(document.visibilityState === "visible") reg.update().catch(function(){});
-      });
-    }).catch(function(){});
+    idle(function(){
+      navigator.serviceWorker.register("sw.js").then(function(reg){
+        idle(function(){ reg.update().catch(function(){}); }, {timeout:5000});
+        /* full-Bible offline precache only when idle, chunked inside SW */
+        idle(function(){
+          var sw = reg.active || reg.waiting || reg.installing;
+          if(sw) sw.postMessage({type:"precache-bible"});
+        }, {timeout:8000});
+        document.addEventListener("visibilitychange", function(){
+          if(document.visibilityState === "visible")
+            idle(function(){ reg.update().catch(function(){}); }, {timeout:5000});
+        });
+      }).catch(function(){});
+    }, {timeout:3000});
   });
 })();
 </script>
-<script>(function(){setTimeout(function(){document.querySelectorAll(".fx-go,.fx-verse").forEach(function(el){el.classList.remove("fx-go","fx-verse");});void document.body.offsetWidth;document.body.classList.remove("boot");},500);})();</script>
+<script>(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove("boot");});});})();</script>
 </body>
 </html>
