@@ -1554,6 +1554,22 @@
     .mini-player{right:max(36px,calc((100vw - 1020px)/2 + 24px))}
   }
 
+  /* ===== tab slider drag fix 2026-12-15: finger-direct, jelly on release =====
+     Old lag: 6px dead zone ran with the 600ms transition still on, so the
+     slider chased the finger; fx-stretch animation stacked on top. */
+  .tabbar,.tabbar .tab{touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .tabbar.dragging .tab-slider{transition:none !important;animation:none !important;
+    will-change:transform}
+  /* click: fast ease-out start (no ease-in-out crawl), jelly settle, ~450ms */
+  .tab-slider{transition:transform .45s cubic-bezier(.25,1.35,.45,1)}
+  .tabbar.snapping .tab-slider{transition:transform .45s cubic-bezier(.25,1.35,.45,1)}
+  .tabbar.fx-stretch .tab-slider{animation-duration:.45s}
+  .tab svg{transition:transform .45s cubic-bezier(.25,1.35,.45,1)}
+  .tab.active svg{animation-duration:.45s}
+  @media (prefers-reduced-motion: reduce){
+    .tabbar.snapping .tab-slider{transition:none !important}
+  }
 </style>
 </head>
 <body>
@@ -2346,37 +2362,115 @@ function showPage(name){
       go(this.getAttribute("data-page"));
     });
   }
-  var startX = null, startI = 0, tabW = 0;
-  bar.addEventListener("touchstart", function(e){
-    startX = e.touches[0].clientX;
-    startI = PAGES.indexOf(curPage);
-    tabW = slider.offsetWidth + 4;
-  }, {passive:true});
-  bar.addEventListener("touchmove", function(e){
-    if(startX===null) return;
-    var dx = e.touches[0].clientX - startX;
-    if(Math.abs(dx) < 6) return;
-    bar.classList.add("dragging");
-    var pos = Math.max(0, Math.min(4, startI + dx/tabW));
-    slider.style.transform = "translateX(" + (pos*tabW) + "px)";
-  }, {passive:true});
-  function endSwipe(e){
-    if(startX===null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    startX = null;
-    bar.classList.remove("dragging");
-    slider.style.transform = "";
-    if(Math.abs(dx) >= 36){
-      suppressClick = true;
-      var next = Math.max(0, Math.min(4, startI + (dx>0 ? 1 : -1)));
-      /* drag right -> next tab, drag left -> previous tab */
-      if(Math.abs(dx) >= tabW*1.4)
-        next = Math.max(0, Math.min(4, Math.round(startI + dx/tabW)));
-      go(PAGES[next]);
-    }
+  /* Finger-direct drag: pointer events, no transition while dragging,
+     transform written at most once per frame; jelly snap only on release. */
+  var startX = null, startI = 0, tabW = 0, pointerId = null;
+  var dragging = false, rafId = 0, pendingDx = 0;
+  var lastX = 0, lastT = 0, velocity = 0, snapTimer = 0;
+  var pressI = -1, switchedOnDown = false, pendingGoRaf = 0;
+  function applyDrag(){
+    rafId = 0;
+    var pos = Math.max(0, Math.min(PAGES.length-1, startI + pendingDx/tabW));
+    slider.style.transform = "translate3d(" + (pos*tabW) + "px,0,0)";
   }
-  bar.addEventListener("touchend", endSwipe, {passive:true});
-  bar.addEventListener("touchcancel", endSwipe, {passive:true});
+  function snapBack(){
+    bar.classList.remove("dragging");
+    bar.classList.add("snapping");
+    slider.style.transform = "";
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(function(){ bar.classList.remove("snapping"); }, 600);
+  }
+  bar.addEventListener("pointerdown", function(e){
+    if(e.isPrimary === false) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    startX = lastX = e.clientX;
+    lastT = e.timeStamp; velocity = 0;
+    pointerId = e.pointerId;
+    tabW = slider.getBoundingClientRect().width + 4;
+    dragging = false; pendingDx = 0; switchedOnDown = false;
+    bar.classList.remove("snapping");
+    /* Click response starts on pointerdown, not click: move the slider
+       toward the pressed tab right away, page follows next frame so heavy
+       page renders never block the slider's first frame. */
+    var tabEl = e.target.closest ? e.target.closest(".tab") : null;
+    pressI = tabEl ? PAGES.indexOf(tabEl.getAttribute("data-page")) : -1;
+    startI = pressI >= 0 ? pressI : PAGES.indexOf(curPage);
+    if(pressI >= 0 && pressI !== PAGES.indexOf(curPage)){
+      bar.style.setProperty("--tab-i", pressI);
+      var targetI = pressI, pid = pointerId;
+      pendingGoRaf = requestAnimationFrame(function(){
+        pendingGoRaf = 0;
+        if(pointerId === pid && !dragging && PAGES.indexOf(curPage) !== targetI){
+          switchedOnDown = true;
+          go(PAGES[targetI]);
+        }
+      });
+    }
+  });
+  bar.addEventListener("pointermove", function(e){
+    if(startX===null || e.pointerId !== pointerId) return;
+    var dx = e.clientX - startX;
+    if(!dragging){
+      if(Math.abs(dx) < 3) return;
+      dragging = true;
+      if(pendingGoRaf){ cancelAnimationFrame(pendingGoRaf); pendingGoRaf = 0; }
+      bar.classList.remove("fx-stretch");
+      bar.classList.add("dragging");
+      if(bar.setPointerCapture){
+        try{ bar.setPointerCapture(pointerId); }catch(err){}
+      }
+    }
+    e.preventDefault();
+    var dt = e.timeStamp - lastT;
+    if(dt > 0) velocity = 0.7*velocity + 0.3*((e.clientX - lastX)/dt);
+    lastX = e.clientX; lastT = e.timeStamp;
+    pendingDx = dx;
+    if(!rafId) rafId = requestAnimationFrame(applyDrag);
+  }, {passive:false});
+  function endDrag(e, cancelled){
+    if(startX===null || e.pointerId !== pointerId) return;
+    var dx = e.clientX - startX;
+    startX = null; pointerId = null;
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    if(!dragging){
+      /* tap: page already switched on pointerdown (or fires now if the
+         tap was quicker than one frame); swallow the trailing click */
+      if(pendingGoRaf){ cancelAnimationFrame(pendingGoRaf); pendingGoRaf = 0; }
+      if(!cancelled && pressI >= 0 && pressI !== PAGES.indexOf(curPage)){
+        switchedOnDown = true;
+        go(PAGES[pressI]);
+      }
+      if(switchedOnDown){
+        suppressClick = true;
+        setTimeout(function(){ suppressClick = false; }, 350);
+      }
+      pressI = -1;
+      return;
+    }
+    dragging = false;
+    suppressClick = true;
+    setTimeout(function(){ suppressClick = false; }, 350);
+    var curI = PAGES.indexOf(curPage);
+    if(cancelled){
+      bar.style.setProperty("--tab-i", curI);
+      snapBack(); pressI = -1; return;
+    }
+    /* nearest tab, with a short velocity projection so flicks carry */
+    var projected = startI + (dx + velocity*110)/tabW;
+    var next = Math.max(0, Math.min(PAGES.length-1, Math.round(projected)));
+    if(next !== curI){
+      snapBack();
+      go(PAGES[next]);
+    }else{
+      bar.style.setProperty("--tab-i", curI);
+      snapBack();
+      bar.classList.remove("fx-stretch"); void bar.offsetWidth;
+      bar.classList.add("fx-stretch");
+    }
+    pressI = -1;
+  }
+  bar.addEventListener("pointerup", function(e){ endDrag(e, false); });
+  bar.addEventListener("pointercancel", function(e){ endDrag(e, true); });
 })();
 function openReader(){ showPage("read"); }
 function closeReader(){
