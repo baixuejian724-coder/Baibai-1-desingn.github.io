@@ -1719,6 +1719,20 @@ body.boot .fx-dawn{opacity:0}
   .tabbar .tab{padding:5px 0 3px}
   .tab-slider{top:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
   .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+  /* compact tabbar: ~64px + safe area, translucent, flush to bottom */
+  .tabbar{left:0;right:0;bottom:0;transform:none;width:auto;max-width:none;
+    height:calc(env(safe-area-inset-bottom,0px) + 64px);box-sizing:border-box;
+    padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 2px);
+    align-items:stretch;
+    background:rgba(248,250,253,.55);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+  html[data-theme="dark"] .tabbar{background:rgba(22,26,36,.55)}
+  .tabbar .tab{min-height:0;padding:3px 0 1px;gap:1px;font-size:10px;line-height:1.15;
+    justify-content:center}
+  .tabbar .tab svg{width:20px;height:20px}
+  .tab-slider{top:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);left:10px;
+    width:calc((100% - 20px - 16px)/5)}
+  .page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
 </style>
 <noscript><style>#bootSplash{display:none}
   /* top spacing tightened: title close under status bar */
