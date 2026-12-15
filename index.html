@@ -33,6 +33,7 @@ input:focus,textarea:focus,select:focus{outline:none!important;box-shadow:none!i
 .xref-chip{border:1px solid rgba(120,135,180,.35);background:rgba(255,255,255,.65);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .study-src{margin-top:10px;font-size:11px;opacity:.55}
 .study-copy{margin-top:10px;border:none;border-radius:999px;padding:7px 16px;background:var(--accent-soft);cursor:pointer;font-size:13px}
+@media print{#notePrint{padding:18mm 16mm}}
 </style>
 <script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1681,7 +1682,7 @@ input:focus,textarea:focus,select:focus{outline:none!important;box-shadow:none!i
   /* PDF print: only the quiet-time sheet, paper format */
   #notePrint{display:none}
   @media print{
-    @page{size:A4;margin:18mm 16mm}
+    @page{size:A4;margin:0}
     body{background:#fff !important}
     body>*{display:none !important}
     body>#notePrint{display:block !important;color:#222;font-family:"Songti SC","STSong",serif}
