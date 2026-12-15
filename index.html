@@ -1621,7 +1621,9 @@ body.boot .fx-dawn{opacity:0}
   /* note save bar: hide scrolling down, jelly back scrolling up */
   .note-paper .note-save-bar{transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s ease}
   .note-paper .note-save-bar.save-bar-hidden{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
-  body.kb-open .note-paper .note-save-bar.save-bar-hidden{transform:translateX(-50%) translateY(calc(100% + 28px))}
+  body.kb-open .note-paper .note-save-bar{transition:none}
+  body.kb-open .note-paper .note-save-bar.save-bar-hidden{transform:translateX(-50%);opacity:1;pointer-events:auto}
+  .note-paper .note-save-bar.no-anim{transition:none !important}
   .note-pdf-btn{flex:0 0 auto}
   .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
     border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
@@ -3640,7 +3642,8 @@ renderPlan(false);
     requestAnimationFrame(function(){
       ticking = false;
       var y = window.scrollY, d = y - lastY; lastY = y;
-      if(curPage !== "notes" || document.body.classList.contains("kb-open") || y < 80){ acc = 0; saveBarShow(true); return; }
+      if(document.body.classList.contains("kb-open")){ acc = 0; return; }
+      if(curPage !== "notes" || y < 80){ acc = 0; saveBarShow(true); return; }
       if((d > 0) !== (acc > 0)) acc = 0;
       acc += d;
       if(acc > 36){ saveBarShow(false); acc = 0; }
@@ -3653,18 +3656,44 @@ renderPlan(false);
     noteExportPdf(data);
   });
 
-  /* keyboard: keep note save bar above keyboard */
+  /* keyboard: bar fixed above keyboard, stable.
+     Only a real keyboard-height change (open/close/type) moves it;
+     visualViewport scroll (page scrolling, field-to-field focus) is
+     ignored so the bar never jumps while typing. */
   if(window.visualViewport){
     var vv = window.visualViewport;
+    var kbH = 0, kbTimer = null;
+    function kbApply(){
+      kbTimer = null;
+      var h = Math.max(0, Math.round(window.innerHeight - vv.height));
+      var open = h > 80;
+      if(open === (kbH > 80) && Math.abs(h - kbH) < 24) return;
+      kbH = h;
+      if(saveBarEl) saveBarEl.classList.add("no-anim");
+      document.body.style.setProperty("--kb",
+        (open ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0) + "px");
+      document.body.classList.toggle("kb-open", open);
+      if(open) saveBarShow(true);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        if(saveBarEl) saveBarEl.classList.remove("no-anim");
+      }); });
+    }
     function kbSync(){
-      var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      document.body.style.setProperty("--kb", kb + "px");
-      document.body.classList.toggle("kb-open", kb > 80);
+      if(kbTimer) clearTimeout(kbTimer);
+      kbTimer = setTimeout(kbApply, 60);
     }
     vv.addEventListener("resize", kbSync);
-    vv.addEventListener("scroll", kbSync);
-    kbSync();
+    kbApply();
   }
+  /* focusing / switching note fields: bar stays put, no recalc, no anim */
+  document.querySelectorAll("[data-note]").forEach(function(el){
+    el.addEventListener("focus", function(){
+      if(saveBarEl && document.body.classList.contains("kb-open")){
+        saveBarEl.classList.add("no-anim"); saveBarShow(true);
+        requestAnimationFrame(function(){ if(saveBarEl) saveBarEl.classList.remove("no-anim"); });
+      }
+    });
+  });
 
   /* mini player avoids note sheet / note save bar */
   var miniMovedFrom = null;
