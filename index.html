@@ -847,7 +847,7 @@ body.boot .fx-dawn{opacity:0}
   .note-sheet .note-top{gap:12px}
   .note-sheet .note-actions{flex:0 0 auto;padding:7px 14px 10px;margin:0;
     border-top:1px solid var(--line);background:var(--card)}
-  body.note-sheet-open #reader{padding-bottom:calc(var(--sheet-h,30vh) + 110px)}
+  body.note-sheet-open #reader{padding-bottom:calc(45dvh + 40px)}
   @media (prefers-reduced-motion: reduce){.note-sheet{transition:none}}
 
   /* ===== design pass 2026-12-15: unslop audit + Hallmark floor + Emil motion + UX Pro Max =====
@@ -1415,7 +1415,7 @@ body.boot .fx-dawn{opacity:0}
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
     transition:bottom .35s var(--ease-out)}
   .reader-float[hidden]{display:none}
-  body.note-sheet-open .reader-float{bottom:calc(var(--sheet-h,30vh) + 14px)}
+  body.note-sheet-open .reader-float{display:none}
   .float-btn{pointer-events:auto;width:46px;height:46px;border-radius:50%;cursor:pointer;
     border:1px solid var(--line);background:var(--bar-bg);color:var(--ink);font-size:19px;
     font-family:inherit;display:flex;align-items:center;justify-content:center;
@@ -1427,8 +1427,6 @@ body.boot .fx-dawn{opacity:0}
   .float-stack{position:absolute;right:14px;bottom:0;display:flex;flex-direction:column;gap:9px}
   .mini-step{width:34px;height:40px;font-size:12px;border:none;background:none;color:var(--muted)}
   .note-filled-count{margin-left:10px;font-size:11.5px;color:var(--muted);font-weight:500}
-  body.kb-open .note-paper .note-save-bar{position:fixed;left:50%;transform:translateX(-50%);
-    width:min(520px,calc(100vw - 32px));bottom:calc(var(--kb,0px) + 10px);z-index:40;margin:0}
   .tab svg{width:24px;height:24px;stroke-width:1.7}
   .tab{font-size:11px}
   @media (min-width:900px){
@@ -1535,7 +1533,7 @@ body.boot .fx-dawn{opacity:0}
     .tabbar{width:min(640px,calc(100% - 64px));padding:9px}
     .tab{min-height:56px;font-size:12px;gap:3px}
     .tab svg{width:26px;height:26px}
-    .note-sheet{width:min(720px,calc(100% - 64px))}
+    .note-sheet{max-width:720px}
     .note-sheet .note-input,.note-sheet .note-area{font-size:15px}
     .mini-player{right:28px}
     .mini-player.expanded{width:300px}
@@ -1564,14 +1562,13 @@ body.boot .fx-dawn{opacity:0}
     .book-grid{grid-template-columns:repeat(5,1fr)}
     .reader-float{width:min(980px,calc(100% - 48px))}
     .tabbar{width:min(680px,calc(100% - 96px))}
-    .note-sheet{width:min(760px,calc(100% - 96px))}
+    .note-sheet{max-width:760px}
     .mini-player{right:max(32px,calc((100vw - 980px)/2 + 24px))}
     /* notes form fields two columns on landscape */
     .note-paper{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
     .note-paper .note-title,.note-paper .note-rule,.note-paper .note-top,
     .note-paper .note-foot,.note-paper .note-save-bar{grid-column:1/-1}
 
-    body.kb-open .note-paper .note-save-bar{width:min(720px,calc(100vw - 64px))}
     #page-checkin main{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
     #page-checkin .page-head,#page-checkin .week-card{grid-column:1/-1}
     #page-checkin .card,#page-checkin .stats{margin-top:0}
@@ -1608,104 +1605,54 @@ body.boot .fx-dawn{opacity:0}
   .verse-text{min-height:3.7em}
   .verse-ref{min-height:1.6em}
   .page[hidden]{display:none !important;visibility:hidden}
-  .note-sheet{visibility:hidden;transform:translate(-50%,calc(100% + 120px));
-    transition:transform .45s cubic-bezier(.34,1.3,.5,1),visibility 0s linear .45s}
-  .note-sheet.open{visibility:visible;transform:translate(-50%,0);
-    transition:transform .45s cubic-bezier(.34,1.3,.5,1),visibility 0s}
 
   /* boot: splash layer (critical CSS) fades out over the already
      complete today page; no boot-in content animation. */
   body{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);
     background-attachment:fixed}
 
-  /* note save bar: hide scrolling down, jelly back scrolling up */
-  .note-paper .note-save-bar{transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s ease}
-  .note-paper .note-save-bar.save-bar-hidden{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
-  body.kb-open .note-paper .note-save-bar{transition:none}
-  body.kb-open .note-paper .note-save-bar.save-bar-hidden{transform:translateX(-50%);opacity:1;pointer-events:auto}
-  .note-paper .note-save-bar.no-anim{transition:none !important}
-  .note-pdf-btn{flex:0 0 auto}
-  .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
-    border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
-  @media (prefers-reduced-motion: reduce){.note-paper .note-save-bar{transition:none}}
-  /* reader note sheet: same scroll behaviour as notes save bar —
-     down-scroll slides it away, up-scroll jelly back; keyboard keeps it put */
-  .note-sheet.open.scroll-hidden{transform:translate(-50%,calc(100% + 120px));
-    visibility:hidden;pointer-events:none;
-    transition:transform .45s cubic-bezier(.34,1.3,.5,1),visibility 0s linear .45s}
-  body.kb-open .note-sheet.open.scroll-hidden{transform:translate(-50%,0);
-    visibility:visible;pointer-events:auto;transition:none}
-  /* reader note sheet layout fix: ~30vh, save row inside sheet bottom,
-     keyboard pins sheet above keyboard capped, tab bar never floats mid-screen */
-  .note-sheet{box-sizing:border-box;width:min(540px,calc(100vw - 20px));
-    height:30dvh;max-height:62dvh}
-  .note-sheet-body{min-height:0}
-  .note-sheet .note-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .note-sheet .note-field{min-width:0}
-  .note-sheet .note-input,.note-sheet .note-area{box-sizing:border-box;width:100%;min-width:0}
-  .note-sheet .note-actions{position:relative;z-index:3;flex:0 0 auto}
-  body.kb-open .tabbar{display:none !important}
-  body.kb-open .reader-float{display:none}
-  body.kb-open .note-sheet.open{bottom:calc(var(--kb,0px) + 8px);
-    height:min(34dvh,calc(100dvh - var(--kb,0px) - 150px)) !important;
-    max-height:calc(100dvh - var(--kb,0px) - 150px);transition:none}
-  body.kb-open.note-sheet-open #reader{padding-bottom:calc(34dvh + var(--kb,0px) + 30px)}
-  /* save floating bars show ONLY while the keyboard is open:
-     notes page save bar + reader sheet save row; keyboard closed = hidden,
-     so nothing overlaps content or the tab bar. Keyboard open also hides
-     the bottom category (tab) bar (rule above). */
-  body:not([data-page="notes"]) .note-paper .note-save-bar{display:none}
-  body:not(.kb-open) .note-paper .note-save-bar{display:none !important}
-  body:not(.kb-open) .note-sheet .note-actions{display:none !important}
-  body.kb-open .note-sheet .note-actions{display:flex}
-  /* horizontal lock: page/panel never sway sideways */
-  html,body{overflow-x:hidden !important;max-width:100vw;overscroll-behavior-x:none}
-  body{position:relative;width:100%}
+  /* ===== note sheet / save bar: PURE CSS, no JS positioning =====
+     Sheet: fixed bottom:0, height 45dvh (dvh shrinks with keyboard,
+     so it sits above the keyboard naturally). Fields scroll inside.
+     Save row/bar + hidden tab bar: CSS :focus-within only. */
+  html,body{width:100%;max-width:100vw;overflow-x:hidden !important;
+    overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
   .page,.wrap,main,.note-paper{max-width:100vw;overflow-x:hidden}
   .page{touch-action:pan-y}
-  .note-sheet{left:10px;right:10px;width:auto;max-width:720px;margin:0 auto;
-    box-sizing:border-box;overflow-x:hidden;
-    transform:translateY(calc(100% + 120px))}
-  .note-sheet.open{transform:translateY(0)}
-  .note-sheet.open.scroll-hidden{transform:translateY(calc(100% + 120px))}
-  body.kb-open .note-sheet.open.scroll-hidden{transform:translateY(0)}
-  .note-sheet-body{overflow-x:hidden;touch-action:pan-y;max-width:100%}
+  input,textarea,select{font-size:16px !important}
   .note-sheet .note-field,.note-paper .note-field{min-width:0;max-width:100%}
   .note-sheet .note-input,.note-sheet .note-area,
   .note-paper .note-input,.note-paper .note-area{
     box-sizing:border-box;width:100%;min-width:0;max-width:100%}
-  /* --kb already includes the iOS keyboard toolbar: sit flush on it,
-     no extra offset, no gap, no overlap */
-  body.kb-open .note-paper .note-save-bar{left:0;right:0;width:auto;
-    max-width:720px;margin:0 auto;transform:none;
-    border-radius:20px 20px 0 0;border-bottom:none;
-    bottom:var(--kb,0px)}
-  body.kb-open .note-paper .note-save-bar.save-bar-hidden{transform:none}
-  body.kb-open .note-sheet.open{left:0;right:0;max-width:720px;
-    border-radius:24px 24px 0 0;border-bottom:none;
-    bottom:var(--kb,0px);
-    height:min(34dvh,calc(100dvh - var(--kb,0px) - 150px)) !important;
-    max-height:calc(100dvh - var(--kb,0px) - 150px)}
-  body.kb-open.note-sheet-open #reader{padding-bottom:calc(34dvh + var(--kb,0px) + 30px)}
-
-  /* APP lock: no iOS focus zoom, no sideways sway, no pinch zoom */
-  html,body{width:100%;max-width:100vw;overflow-x:hidden !important;
-    overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
-  body{position:relative}
-  input,textarea,select{font-size:16px !important}
-  .note-sheet .note-input,.note-sheet .note-area,
-  .note-paper .note-input,.note-paper .note-area,
-  .hymn-input,.hymn-textarea,.reader-search{font-size:16px !important}
-  /* ROOT FIX: sheet/savebar anchored to keyboard top via visualViewport
-     top coordinates; page locked while editing, only inner options scroll */
-  body.note-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden !important}
-  body.kb-open .note-sheet.open{top:var(--sheet-top,auto);bottom:auto;
-    height:var(--sheet-hpx,34dvh) !important;max-height:none;transition:none}
-  body.kb-open .note-paper .note-save-bar{top:var(--savebar-top,auto);bottom:auto;transition:none}
-  body.kb-open[data-page="notes"] #page-notes{position:fixed;left:0;right:0;
-    top:var(--vv-top,0px);height:var(--vv-h,100dvh);overflow-y:auto;
-    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:96px;box-sizing:border-box}
-  .note-sheet-body{overscroll-behavior:contain}
+  .note-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:19;
+    width:auto;max-width:720px;margin:0 auto;box-sizing:border-box;
+    height:45dvh;max-height:45dvh;display:flex;flex-direction:column;
+    border-radius:24px 24px 0 0;border-bottom:none;overflow:hidden;
+    visibility:hidden;transform:translateY(105%);
+    transition:transform .4s cubic-bezier(.34,1.3,.5,1),visibility 0s linear .4s}
+  .note-sheet.open{visibility:visible;transform:none;
+    transition:transform .4s cubic-bezier(.34,1.3,.5,1),visibility 0s}
+  .note-sheet-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+  .note-sheet .note-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .note-sheet .note-actions{display:none;flex:0 0 auto}
+  .note-sheet:focus-within .note-actions{display:flex}
+  .note-sheet-fade{display:none}
+  body.note-sheet-open #reader{padding-bottom:calc(45dvh + 40px)}
+  body.note-sheet-open .reader-float{display:none}
+  /* notes page save bar: fixed bottom, only while editing (keyboard up) */
+  .note-paper .note-save-bar{display:none}
+  .note-paper:focus-within .note-save-bar{display:flex;position:fixed;
+    left:0;right:0;bottom:0;top:auto;z-index:40;width:auto;max-width:720px;
+    margin:0 auto;transform:none;border-radius:20px 20px 0 0;border-bottom:none}
+  body:not([data-page="notes"]) .note-paper .note-save-bar{display:none !important}
+  /* keyboard up (editing notes): hide bottom category bar */
+  body:has(.note-sheet:focus-within) .tabbar,
+  body:has(.note-paper:focus-within) .tabbar{display:none !important}
+  .note-pdf-btn{flex:0 0 auto}
+  .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
+    border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
+  @media (prefers-reduced-motion: reduce){.note-sheet{transition:none}}
   /* PDF print: only the quiet-time sheet, paper format */
   #notePrint{display:none}
   @media print{
@@ -3456,14 +3403,11 @@ function noteSheetFillLight(text){
 function noteSheetSet(open){
   if(open && curPage!=="read") open = false;
   var sheet = document.getElementById("noteSheet");
-  if(open) sheet.style.height = ""; /* always reopen at default ~30vh */
-  if(!open) sheet.classList.remove("scroll-hidden");
   noteSheetOpenState = open;
   sheet.classList.toggle("open", open);
   sheet.setAttribute("aria-hidden", open ? "false" : "true");
   if("inert" in sheet) sheet.inert = !open;
   document.body.classList.toggle("note-sheet-open", open);
-  document.body.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
   if(open){
     var data = noteCollect();
     var changed = false;
@@ -3501,23 +3445,6 @@ function noteSheetSet(open){
   });
   document.getElementById("readerNoteBtn").addEventListener("click", function(){ noteSheetSet(!noteSheetOpenState); });
   document.getElementById("noteSheetClose").addEventListener("click", function(){ noteSheetSet(false); });
-  /* 拖动面板头调整高度 */
-  var head = document.getElementById("noteSheetHead"), sheet = document.getElementById("noteSheet");
-  var dragY = null, dragH = 0;
-  head.addEventListener("pointerdown", function(e){
-    if(e.target.id==="noteSheetClose") return;
-    dragY = e.clientY; dragH = sheet.offsetHeight;
-    head.setPointerCapture && e.pointerId!==undefined && head.setPointerCapture(e.pointerId);
-  });
-  head.addEventListener("pointermove", function(e){
-    if(dragY===null) return;
-    var h = Math.min(window.innerHeight*0.62, Math.max(window.innerHeight*0.20, dragH + (dragY - e.clientY)));
-    sheet.style.height = h + "px";
-    document.body.style.setProperty("--sheet-h", h + "px");
-  });
-  function endDrag(){ dragY = null; }
-  head.addEventListener("pointerup", endDrag);
-  head.addEventListener("pointercancel", endDrag);
   document.getElementById("noteNew").addEventListener("click", noteNew);
   /* 恢复草稿：写到一半关掉也不丢 */
   var restored = false;
@@ -3723,122 +3650,33 @@ renderPlan(false);
   document.getElementById("miniNext").addEventListener("click", function(){ hymnStep(1); });
 
 
-  /* both note floating windows: down-scroll hides, up-scroll jelly back.
-     Notes page = save bar; read page = note sheet (temporarily slid away,
-     still open, draft intact). Top/keyboard keeps them visible & put. */
-  var saveBarEl = document.querySelector(".note-save-bar");
-  var sheetEl = document.getElementById("noteSheet");
-  var lastY = window.scrollY, acc = 0, ticking = false;
-  function saveBarShow(show){ if(saveBarEl) saveBarEl.classList.toggle("save-bar-hidden", !show); }
-  function sheetShow(show){ if(sheetEl) sheetEl.classList.toggle("scroll-hidden", !show); }
-  function floatShow(show){ saveBarShow(show); sheetShow(show); }
-  window.addEventListener("scroll", function(){
-    if(ticking) return; ticking = true;
-    requestAnimationFrame(function(){
-      ticking = false;
-      var y = window.scrollY, d = y - lastY; lastY = y;
-      if(document.body.classList.contains("kb-open")){ acc = 0; return; }
-      var active = (curPage === "notes") ||
-        (curPage === "read" && sheetEl && sheetEl.classList.contains("open"));
-      if(!active || y < 80){ acc = 0; floatShow(true); return; }
-      if((d > 0) !== (acc > 0)) acc = 0;
-      acc += d;
-      if(acc > 12){ floatShow(false); acc = 0; }
-      else if(acc < -8){ floatShow(true); acc = 0; }
-    });
-  }, {passive:true});
   document.getElementById("notePdf").addEventListener("click", function(){
     var data = noteCollect();
     if(!noteHasContent(data)){ toast("先写一点内容"); return; }
     noteExportPdf(data);
   });
 
-  /* ROOT FIX keyboard anchoring: panel fixed flush to keyboard top,
-     page locked, only inner options scroll. Recompute on EVERY
-     visualViewport resize/scroll (no debounce/threshold) so the gap
-     can never grow; top coords = offsetTop+height = keyboard top. */
-  var lockedY = null, notesScrollTop = 0;
-  function pageLock(on){
-    if(on && lockedY === null){
-      lockedY = window.scrollY;
-      var np = document.getElementById("page-notes");
-      if(np) notesScrollTop = np.scrollTop;
-      document.body.style.top = (-lockedY) + "px";
-      document.body.classList.add("note-lock");
-      if(np && curPage === "notes") np.scrollTop = notesScrollTop;
-    }else if(!on && lockedY !== null){
-      var y = lockedY; lockedY = null;
-      document.body.classList.remove("note-lock");
-      document.body.style.top = "";
-      window.scrollTo(0, y);
-    }
-  }
-  window.__notePageLock = pageLock;
-  function kbAnchor(){
-    var vv = window.visualViewport;
-    var vvH = vv ? vv.height : window.innerHeight;
-    var vvTop = vv ? vv.offsetTop : 0;
-    var kbTop = vvTop + vvH; /* keyboard toolbar top, layout coords */
-    var open = (window.innerHeight - vvH) > 80;
-    document.body.classList.toggle("kb-open", open);
-    document.body.style.setProperty("--kb",
-      Math.max(0, Math.round(window.innerHeight - kbTop)) + "px");
-    document.body.style.setProperty("--vv-top", Math.round(vvTop) + "px");
-    document.body.style.setProperty("--vv-h", Math.round(vvH) + "px");
-    if(open){
-      pageLock(true);
-      var sheetH = Math.max(180, Math.min(Math.round(window.innerHeight*0.34),
-                                          Math.round(vvH - 150)));
-      document.body.style.setProperty("--sheet-hpx", sheetH + "px");
-      document.body.style.setProperty("--sheet-top",
-        Math.round(kbTop - sheetH) + "px");
-      var barH = saveBarEl ? saveBarEl.offsetHeight : 64;
-      document.body.style.setProperty("--savebar-top",
-        Math.round(kbTop - barH) + "px");
-      saveBarShow(true); sheetShow(true);
-    }else if(!(sheetEl && sheetEl.classList.contains("open"))){
-      pageLock(false);
-    }
-  }
-  window.__kbAnchor = kbAnchor;
-  if(window.visualViewport){
-    var anchorRaf = false;
-    function anchorSoon(){
-      if(anchorRaf) return; anchorRaf = true;
-      requestAnimationFrame(function(){ anchorRaf = false; kbAnchor(); });
-    }
-    window.visualViewport.addEventListener("resize", anchorSoon);
-    window.visualViewport.addEventListener("scroll", anchorSoon);
-  }
-  window.addEventListener("resize", kbAnchor);
-  kbAnchor();
-
-  /* next/prev field: page is locked, ONLY inner container glides */
+  /* next/prev field: ONLY inner container glides smoothly */
   var fieldScrollTimer = null;
   function noteFieldSmooth(el){
     var reduced = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var behavior = reduced ? "auto" : "smooth";
-    var box = el.hasAttribute("data-note-sheet")
-      ? document.getElementById("noteSheetBody")
-      : document.getElementById("page-notes");
-    if(!box) return;
-    var fr = el.getBoundingClientRect(), cr = box.getBoundingClientRect();
-    var top = box.scrollTop + (fr.top - cr.top) -
-      (box.clientHeight / 2 - fr.height / 2);
-    box.scrollTo({top: Math.max(0, top), behavior: behavior});
+    if(el.hasAttribute("data-note-sheet")){
+      var box = document.getElementById("noteSheetBody");
+      if(!box) return;
+      var fr = el.getBoundingClientRect(), cr = box.getBoundingClientRect();
+      var top = box.scrollTop + (fr.top - cr.top) -
+        (box.clientHeight / 2 - fr.height / 2);
+      box.scrollTo({top: Math.max(0, top), behavior: behavior});
+    }else{
+      el.scrollIntoView({behavior: behavior, block: "center"});
+    }
   }
   document.querySelectorAll("[data-note],[data-note-sheet]").forEach(function(el){
     el.addEventListener("focus", function(){
-      kbAnchor();
       if(fieldScrollTimer) clearTimeout(fieldScrollTimer);
-      var kbWasOpen = document.body.classList.contains("kb-open");
-      fieldScrollTimer = setTimeout(function(){
-        kbAnchor(); noteFieldSmooth(el);
-      }, kbWasOpen ? 30 : 350);
-    });
-    el.addEventListener("blur", function(){
-      setTimeout(kbAnchor, 120);
+      fieldScrollTimer = setTimeout(function(){ noteFieldSmooth(el); }, 60);
     });
   });
 
@@ -3886,8 +3724,6 @@ renderPlan(false);
       });
     }
     _noteSheetSet5(open);
-    if(window.__notePageLock) window.__notePageLock(open);
-    if(window.__kbAnchor) window.__kbAnchor();
     setTimeout(avoidMini, 80);
   };
 })();
