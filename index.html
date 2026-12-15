@@ -8,15 +8,12 @@
 html{background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);min-height:100%}
 html[data-theme="dark"]{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
 body{margin:0;background:transparent}
-/* seamless: first frame == iOS startup image (icon 42vw, group vertically centred) */
-.splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);transition:opacity .55s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.splash.hide{opacity:0;pointer-events:none}
-.splash-icon{width:min(42vw,320px);height:auto;aspect-ratio:1;border-radius:22.5%;box-shadow:0 18px 44px rgba(50,60,130,.30);display:block;animation:splash-breathe 1.2s ease-in-out both;transform-origin:50% 100%}
-.splash-title{margin-top:min(7vw,44px);font-family:"Noto Serif SC","Songti SC",serif;font-size:min(7.8vw,60px);line-height:1.15;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#202445}
-.splash-sub{margin-top:min(4.2vw,30px);font-family:-apple-system,"PingFang SC",sans-serif;font-size:min(3.6vw,24px);line-height:1.2;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:rgba(70,80,125,.9)}
-@keyframes splash-breathe{0%{transform:translateY(0) scale(1,1)}38%{transform:translateY(-4px) scale(1.012,.992)}72%{transform:translateY(-7px) scale(.998,1.008)}100%{transform:translateY(-10px) scale(1.01,1.01)}}
-body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.splash-out) .page.fx-in .card,body:not(.splash-out) .page.fx-in .stats,body:not(.splash-out) .page.fx-in .page-head,body:not(.splash-out) .page.fx-in .hint{animation-play-state:paused}
-@media (prefers-reduced-motion: reduce){.splash{display:none}body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.splash-out) .page.fx-in .card{animation-play-state:running}}
+/* cold start: iOS startup image -> today page, one soft fade only.
+   No web splash layer (no second icon), no card bounce/stagger on boot. */
+body.boot{animation:bootFade .45s ease-out both}
+@keyframes bootFade{from{opacity:0}to{opacity:1}}
+body.boot .page,body.boot .page .hero,body.boot .page .card,body.boot .page .stats,body.boot .page .page-head,body.boot .page .hint,body.boot .fx-verse,body.boot .fx-dawn,body.boot .fx-dawn::before{animation:none !important}
+@media (prefers-reduced-motion: reduce){body.boot{animation:none}}
 </style>
 <script>try{var __tp=localStorage.getItem("bible-theme")||"auto";var __td=__tp==="dark"||(__tp==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=__td?"dark":"light";document.documentElement.dataset.themePref=__tp;}catch(e){document.documentElement.dataset.theme="light";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,7 +26,6 @@ body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.sp
 <link rel="manifest" href="assets/manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192-v4.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180-v4.png" />
-<link rel="preload" as="image" href="assets/icon-512-v4.png" fetchpriority="high" />
 <!-- iOS 启动图：点桌面图标先显示此图，不再纯白 -->
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1320x2868.png" />
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1290x2796.png" />
@@ -1597,24 +1593,13 @@ body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.sp
     .tabbar.snapping .tab-slider{transition:none !important}
   }
 
-  /* ===== splash 启动动画（与iOS启动图无缝衔接） ===== */
-  /* seamless: first frame == iOS startup image (icon 42vw, group vertically centred) */
-  .splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);transition:opacity .55s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .splash.hide{opacity:0;pointer-events:none}
-  .splash-icon{width:min(42vw,320px);height:auto;aspect-ratio:1;border-radius:22.5%;box-shadow:0 18px 44px rgba(50,60,130,.30);display:block;animation:splash-breathe 1.2s ease-in-out both;transform-origin:50% 100%}
-  .splash-title{margin-top:min(7vw,44px);font-family:var(--serif);font-size:min(7.8vw,60px);line-height:1.15;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#202445}
-  .splash-sub{margin-top:min(4.2vw,30px);font-family:-apple-system,"PingFang SC",sans-serif;font-size:min(3.6vw,24px);line-height:1.2;font-weight:600;letter-spacing:.3em;text-indent:.3em;color:rgba(70,80,125,.9)}
-  @keyframes splash-breathe{0%{transform:translateY(0) scale(1,1)}38%{transform:translateY(-4px) scale(1.012,.992)}72%{transform:translateY(-7px) scale(.998,1.008)}100%{transform:translateY(-10px) scale(1.01,1.01)}}
-  body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.splash-out) .page.fx-in .card,body:not(.splash-out) .page.fx-in .stats,body:not(.splash-out) .page.fx-in .page-head,body:not(.splash-out) .page.fx-in .hint{animation-play-state:paused}
-  @media (prefers-reduced-motion: reduce){.splash{display:none}body:not(.splash-out) .page,body:not(.splash-out) .page.fx-in .hero,body:not(.splash-out) .page.fx-in .card{animation-play-state:running}}
 </style>
 </head>
-<body>
-<div class="splash" aria-hidden="true"><img class="splash-icon" src="assets/icon-512-v4.png" alt="" fetchpriority="high" /><div class="splash-title">圣经打卡</div><div class="splash-sub">每日读经</div></div><script>window.__spT=Date.now();(function(){var sp=document.querySelector(".splash");if(sp)sp.addEventListener("pointerdown",function(){document.body.classList.add("splash-out");sp.classList.add("hide");setTimeout(function(){sp.remove();},600);});})();</script>
+<body class="boot">
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
 <div class="fx-dawn" aria-hidden="true"></div>
 
-<div class="page fx-in" id="page-today">
+<div class="page" id="page-today">
 <header class="hero" id="homeHero">
   <div class="wrap">
     <div class="hero-top"><div class="dateline" id="dateline"></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="切换外观">跟随系统</button></div>
@@ -3578,6 +3563,6 @@ hymnLoad();
   });
 })();
 </script>
-<script>(function(){var sp=document.querySelector(".splash");if(!sp)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){document.body.classList.add("splash-out");sp.remove();return;}var done=false;function hide(){if(done)return;done=true;document.body.classList.add("splash-out");sp.classList.add("hide");setTimeout(function(){sp.remove();},600);}sp.addEventListener("pointerdown",hide);setTimeout(hide,Math.max(0,1200-(Date.now()-(window.__spT||Date.now()))));})();</script>
+<script>(function(){setTimeout(function(){document.querySelectorAll(".fx-go,.fx-verse").forEach(function(el){el.classList.remove("fx-go","fx-verse");});void document.body.offsetWidth;document.body.classList.remove("boot");},500);})();</script>
 </body>
 </html>
