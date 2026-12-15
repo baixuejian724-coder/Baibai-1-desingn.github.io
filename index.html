@@ -11,10 +11,10 @@ body{margin:0;background:transparent}
 .splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html[data-theme="dark"] .splash{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
 .splash.hide{opacity:0;pointer-events:none}
-.splash-icon{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 36px rgba(70,80,140,.22);animation:splash-jelly .85s cubic-bezier(.34,1.4,.64,1) both;display:block}
-.splash-title{font-family:"Noto Serif SC","Songti SC",serif;font-size:30px;font-weight:700;letter-spacing:.14em;color:#2e3350;animation:splash-rise .7s .12s cubic-bezier(.34,1.4,.64,1) both}
+.splash-icon{width:132px;height:132px;border-radius:32px;box-shadow:0 18px 44px rgba(50,60,130,.38);animation:splash-jelly .85s cubic-bezier(.34,1.4,.64,1) both;display:block}
+.splash-title{font-family:"Noto Serif SC","Songti SC",serif;font-size:34px;font-weight:900;letter-spacing:.14em;color:#202445;animation:splash-rise .7s .12s cubic-bezier(.34,1.4,.64,1) both}
 html[data-theme="dark"] .splash-title{color:#eceaf4}
-.splash-sub{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;letter-spacing:.3em;color:rgba(90,100,140,.65);animation:splash-rise .7s .24s cubic-bezier(.34,1.4,.64,1) both}
+.splash-sub{font-family:-apple-system,"PingFang SC",sans-serif;font-size:14px;font-weight:600;letter-spacing:.3em;color:rgba(70,80,125,.9);animation:splash-rise .7s .24s cubic-bezier(.34,1.4,.64,1) both}
 html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
 @keyframes splash-jelly{0%{opacity:0;transform:translateY(18px) scale(.9,1.06)}55%{opacity:1;transform:translateY(-3px) scale(1.03,.96)}78%{transform:translateY(1px) scale(.99,1.015)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
 @keyframes splash-rise{0%{opacity:0;transform:translateY(14px) scale(.97,1.03)}60%{opacity:1;transform:translateY(-2px) scale(1.01,.99)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
@@ -25,12 +25,23 @@ html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="圣经打卡" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9edf8" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1fa" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1020" />
 <!-- iPhone 桌面 APP：添加到主屏幕后用圣经图标、全屏独立打开 -->
 <link rel="manifest" href="assets/manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192-v4.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180-v4.png" />
+<!-- iOS 启动图：点桌面图标先显示此图，不再纯白 -->
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1320x2868.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1290x2796.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1179x2556.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1170x2532.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/splash-1242x2688.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash-828x1792.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash-750x1334.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash-2048x2732.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash-1668x2388.png" />
+<link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash-1536x2048.png" />
 <meta name="application-name" content="圣经打卡" />
 <meta name="description" content="每日经文、全本圣经阅读、读经打卡与连续天数记录。" />
 <title>圣经打卡</title>
@@ -1591,10 +1602,10 @@ html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
   .splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(175deg,#eef1fa 0%,#e6ebf7 55%,#e9e6f5 100%);transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
   html[data-theme="dark"] .splash{background:linear-gradient(175deg,#12151f 0%,#151926 55%,#181527 100%)}
   .splash.hide{opacity:0;pointer-events:none}
-  .splash-icon{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 36px rgba(70,80,140,.22);animation:splash-jelly .85s cubic-bezier(.34,1.4,.64,1) both}
-  .splash-title{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.14em;color:#2e3350;animation:splash-rise .7s .12s cubic-bezier(.34,1.4,.64,1) both}
+  .splash-icon{width:132px;height:132px;border-radius:32px;box-shadow:0 18px 44px rgba(50,60,130,.38);animation:splash-jelly .85s cubic-bezier(.34,1.4,.64,1) both}
+  .splash-title{font-family:var(--serif);font-size:34px;font-weight:900;letter-spacing:.14em;color:#202445;animation:splash-rise .7s .12s cubic-bezier(.34,1.4,.64,1) both}
   html[data-theme="dark"] .splash-title{color:#eceaf4}
-  .splash-sub{font-size:13px;letter-spacing:.3em;color:rgba(90,100,140,.65);animation:splash-rise .7s .24s cubic-bezier(.34,1.4,.64,1) both}
+  .splash-sub{font-size:14px;font-weight:600;letter-spacing:.3em;color:rgba(70,80,125,.9);animation:splash-rise .7s .24s cubic-bezier(.34,1.4,.64,1) both}
   html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
   @keyframes splash-jelly{0%{opacity:0;transform:translateY(18px) scale(.9,1.06)}55%{opacity:1;transform:translateY(-3px) scale(1.03,.96)}78%{transform:translateY(1px) scale(.99,1.015)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
   @keyframes splash-rise{0%{opacity:0;transform:translateY(14px) scale(.97,1.03)}60%{opacity:1;transform:translateY(-2px) scale(1.01,.99)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
@@ -1602,7 +1613,7 @@ html[data-theme="dark"] .splash-sub{color:rgba(200,205,230,.55)}
 </style>
 </head>
 <body>
-<div class="splash" aria-hidden="true"><svg class="splash-icon" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#f5f7fc"/><rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#c9cdea" stroke-width="2"/><path d="M48 30v34M40 38h16" stroke="#8b7fc7" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M48 64c-6-4.5-13-6-21-5V38c8-1 15 .5 21 5 6-4.5 13-6 21-5v21c-8-1-15 .5-21 5z" fill="#ffffff" stroke="#5a6390" stroke-width="2.6" stroke-linejoin="round"/><path d="M48 43v21" stroke="#aab3d6" stroke-width="2"/><path d="M33 46c4-.6 7.5-.2 11 1.4M33 52c4-.6 7.5-.2 11 1.4M52 47.4c3.5-1.6 7-2 11-1.4M52 53.4c3.5-1.6 7-2 11-1.4" stroke="#b9c1de" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="splash-title">圣经打卡</div><div class="splash-sub">每日读经</div></div><script>window.__spT=Date.now();(function(){var sp=document.querySelector(".splash");if(sp)sp.addEventListener("pointerdown",function(){sp.classList.add("hide");setTimeout(function(){sp.remove();},500);});})();</script>
+<div class="splash" aria-hidden="true"><svg class="splash-icon" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#f5f7fc"/><rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#8f9bd0" stroke-width="2"/><path d="M48 30v34M40 38h16" stroke="#6a58c4" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M48 64c-6-4.5-13-6-21-5V38c8-1 15 .5 21 5 6-4.5 13-6 21-5v21c-8-1-15 .5-21 5z" fill="#ffffff" stroke="#2c3568" stroke-width="3.4" stroke-linejoin="round"/><path d="M48 43v21" stroke="#7c88bc" stroke-width="2"/><path d="M33 46c4-.6 7.5-.2 11 1.4M33 52c4-.6 7.5-.2 11 1.4M52 47.4c3.5-1.6 7-2 11-1.4M52 53.4c3.5-1.6 7-2 11-1.4" stroke="#8b97c4" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="splash-title">圣经打卡</div><div class="splash-sub">每日读经</div></div><script>window.__spT=Date.now();(function(){var sp=document.querySelector(".splash");if(sp)sp.addEventListener("pointerdown",function(){sp.classList.add("hide");setTimeout(function(){sp.remove();},500);});})();</script>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div></div>
 <div class="fx-dawn" aria-hidden="true"></div>
 
