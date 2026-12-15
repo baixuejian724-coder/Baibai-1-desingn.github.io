@@ -3518,5 +3518,27 @@ hymnLoad();
   };
 })();
 </script>
+<script>
+/* 自动更新：注册 Service Worker，打开/回到前台时检查新版，
+   新版接管后自动刷新一次（首次安装不刷新，防循环）。 */
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadController || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      reg.update().catch(function(){});
+      document.addEventListener("visibilitychange", function(){
+        if(document.visibilityState === "visible") reg.update().catch(function(){});
+      });
+    }).catch(function(){});
+  });
+})();
+</script>
 </body>
 </html>
