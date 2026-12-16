@@ -1658,19 +1658,23 @@ input:focus,textarea:focus,select:focus{outline:none!important;box-shadow:none!i
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
   .note-sheet .note-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .note-sheet .note-actions{display:none;flex:0 0 auto}
-  .note-sheet:focus-within .note-actions{display:flex}
+  .note-sheet:focus-within .note-actions,
+  body.note-editing .note-sheet.open .note-actions{display:flex}
   .note-sheet-fade{display:none}
   body.note-sheet-open #reader{padding-bottom:calc(45dvh + 40px)}
   body.note-sheet-open .reader-float{display:none}
   /* notes page save bar: fixed bottom, only while editing (keyboard up) */
   .note-paper .note-save-bar{display:none}
-  .note-paper:focus-within .note-save-bar{display:flex;position:fixed;
+  .note-paper:focus-within .note-save-bar,
+  body.note-editing .note-paper .note-save-bar{display:flex;position:fixed;
     left:0;right:0;bottom:0;top:auto;z-index:40;width:auto;max-width:720px;
     margin:0 auto;transform:none;border-radius:20px 20px 0 0;border-bottom:none}
   body:not([data-page="notes"]) .note-paper .note-save-bar{display:none !important}
   /* keyboard up (editing notes): hide bottom category bar */
   body:has(.note-sheet:focus-within) .tabbar,
-  body:has(.note-paper:focus-within) .tabbar{display:none !important}
+  body:has(.note-paper:focus-within) .tabbar,
+  body.note-editing[data-page="notes"] .tabbar,
+  body.note-editing.note-sheet-open .tabbar{display:none !important}
   .note-pdf-btn{flex:0 0 auto}
   .note-pdf{flex:0 0 auto;border:1px solid var(--line);background:var(--card-strong);color:var(--muted);
     border-radius:999px;font-size:12px;font-weight:600;padding:8px 11px;cursor:pointer;font-family:inherit}
@@ -3529,24 +3533,165 @@ function noteExportPdf(n){
   var labels = [["light","亮光经文"],["aboutGod","1 关于神"],["aboutMe","2 关于我"],["sin","3 罪恶"],
     ["promise","4 应许"],["command","5 命令"],["example","6 榜样"],["confess","7 认罪"],
     ["attitude","8 态度"],["thanks","9 感谢"],["prayer","10 祈求"]];
-  function field(label, v){
-    return '<div class="np-field"><div class="np-label">'+escHtml(label)+'</div>'
-      + '<div class="np-value">'+escHtml(v||"")+'</div></div>';
-  }
   var dateTxt = n.date || "";
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateTxt);
   if(m) dateTxt = m[1]+"年"+(+m[2])+"月"+(+m[3])+"日";
+  /* print fallback content (Safari) */
+  function fieldHtml(label, v){
+    return '<div class="np-field"><div class="np-label">'+escHtml(label)+'</div>'
+      + '<div class="np-value">'+escHtml(v||"")+'</div></div>';
+  }
   document.getElementById("notePrint").innerHTML =
     '<div class="np-title">单独会主笔记</div><div class="np-rule"></div>'
-    + '<div class="np-top">' + field("日期", dateTxt) + field("经文", n.scripture) + '</div>'
-    + labels.map(function(x){ return field(x[1], n[x[0]]); }).join("")
+    + '<div class="np-top">' + fieldHtml("日期", dateTxt) + fieldHtml("经文", n.scripture) + '</div>'
+    + labels.map(function(x){ return fieldHtml(x[1], n[x[0]]); }).join("")
     + '<div class="np-foot">Quiet Time with God</div>';
-  var oldTitle = document.title;
-  document.title = "单独会主笔记" + (n.date ? " " + n.date : "");
-  setTimeout(function(){
-    window.print();
-    setTimeout(function(){ document.title = oldTitle; }, 500);
-  }, 60);
+  /* Real PDF file: iOS home-screen APP window.print() is a no-op,
+     so render pages to canvas and assemble a PDF with embedded JPEGs. */
+  try{
+    var blob = noteBuildPdfBlob(n, labels, dateTxt);
+    var name = "单独会主笔记" + (n.date ? "-" + n.date : "") + ".pdf";
+    var file = null;
+    try{ file = new File([blob], name, {type:"application/pdf"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:name}).then(function(){
+        toast("PDF已生成");
+      }).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        noteDownloadBlob(blob, name);
+      });
+    }else{
+      noteDownloadBlob(blob, name);
+      toast("PDF已生成");
+    }
+  }catch(e){
+    var oldTitle = document.title;
+    document.title = "单独会主笔记" + (n.date ? " " + n.date : "");
+    setTimeout(function(){
+      window.print();
+      setTimeout(function(){ document.title = oldTitle; }, 500);
+    }, 60);
+  }
+}
+function noteDownloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function noteBuildPdfBlob(n, labels, dateTxt){
+  var PW = 1240, PH = 1754, MX = 110, TOP = 120, BOTTOM = PH - 130;
+  var pages = [];
+  var cv = null, ctx = null, y = 0;
+  function newPage(first){
+    cv = document.createElement("canvas"); cv.width = PW; cv.height = PH;
+    ctx = cv.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,PW,PH);
+    ctx.fillStyle = "#8a8f9c"; ctx.font = "30px 'Songti SC','STSong',serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Quiet Time with God", PW/2, PH - 62);
+    ctx.textAlign = "left";
+    y = TOP;
+    if(first){
+      ctx.fillStyle = "#22252e";
+      ctx.font = "700 66px 'Songti SC','STSong',serif";
+      ctx.textAlign = "center";
+      ctx.fillText("单独会主笔记", PW/2, y + 58);
+      ctx.textAlign = "left";
+      y += 96;
+      ctx.strokeStyle = "#c9b98a"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(MX, y); ctx.lineTo(PW - MX, y); ctx.stroke();
+      y += 44;
+    }
+    pages.push(cv);
+  }
+  function wrap(text, maxW){
+    var lines = [];
+    String(text || "").split("\n").forEach(function(para){
+      if(!para){ lines.push(""); return; }
+      var line = "";
+      for(var i = 0; i < para.length; i++){
+        var ch = para[i];
+        if(ctx.measureText(line + ch).width > maxW && line){
+          lines.push(line); line = ch;
+        }else line += ch;
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+  function drawField(label, value){
+    ctx.font = "700 34px -apple-system,'PingFang SC',sans-serif";
+    if(y + 46 + 54 > BOTTOM) newPage(false);
+    ctx.fillStyle = "#6b7280";
+    ctx.fillText(label, MX, y + 34);
+    y += 46;
+    ctx.font = "37px 'Songti SC','STSong',serif";
+    ctx.fillStyle = "#22252e";
+    var lines = wrap(value, PW - MX * 2);
+    if(!String(value || "").trim()) lines = [""];
+    lines.forEach(function(line){
+      if(y + 54 > BOTTOM) newPage(false);
+      ctx.font = "37px 'Songti SC','STSong',serif";
+      ctx.fillStyle = "#22252e";
+      if(line) ctx.fillText(line, MX, y + 40);
+      ctx.strokeStyle = "#e3e6ee"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(MX, y + 52); ctx.lineTo(PW - MX, y + 52); ctx.stroke();
+      y += 54;
+    });
+    y += 26;
+  }
+  newPage(true);
+  drawField("日期", dateTxt);
+  drawField("经文", n.scripture);
+  labels.forEach(function(x){ drawField(x[1], n[x[0]]); });
+  /* canvas pages -> JPEG bytes -> minimal PDF */
+  var jpegs = pages.map(function(c){
+    var b64 = c.toDataURL("image/jpeg", 0.92).split(",")[1];
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  });
+  var enc = new TextEncoder();
+  var parts = [], offsets = [], pos = 0;
+  function push(data){
+    var a = typeof data === "string" ? enc.encode(data) : data;
+    parts.push(a); pos += a.length;
+  }
+  function obj(num, body){
+    offsets[num] = pos;
+    push(num + " 0 obj\n");
+    if(typeof body === "function") body(); else push(body);
+    push("\nendobj\n");
+  }
+  var pageNums = jpegs.map(function(_, i){ return 3 + i * 3; });
+  push("%PDF-1.4\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [" + pageNums.map(function(p){ return p + " 0 R"; }).join(" ")
+       + "] /Count " + pageNums.length + " >>");
+  jpegs.forEach(function(jpg, i){
+    var pNum = pageNums[i], cNum = pNum + 1, iNum = pNum + 2;
+    obj(pNum, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+      + "/Resources << /XObject << /Im" + i + " " + iNum + " 0 R >> >> "
+      + "/Contents " + cNum + " 0 R >>");
+    var content = "q 595 0 0 842 0 0 cm /Im" + i + " Do Q";
+    obj(cNum, "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+    obj(iNum, function(){
+      push("<< /Type /XObject /Subtype /Image /Width " + PW + " /Height " + PH
+        + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "
+        + jpg.length + " >>\nstream\n");
+      push(jpg);
+      push("\nendstream");
+    });
+  });
+  var xrefPos = pos, total = 3 + jpegs.length * 3;
+  push("xref\n0 " + total + "\n0000000000 65535 f \n");
+  for(var i = 1; i < total; i++){
+    push(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  push("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(parts, {type:"application/pdf"});
 }
 function noteOpen(id){
   var n = noteLoadAll().filter(function(x){ return x.id===id; })[0];
@@ -3590,6 +3735,8 @@ function noteDoSave(){
       list.push(Object.assign({id:noteEditingId, createdAt:Date.now(), updatedAt:Date.now()}, data));
     }
     if(!noteSaveAll(list)){ toast("保存失败，可能是空间不足"); return; }
+    var verify = noteLoadAll().filter(function(n){ return n.id===noteEditingId; })[0];
+    if(!verify){ toast("保存失败，请再点一次保存"); return; }
     noteClearDraft();
     noteRenderList();
     toast("笔记已保存");
@@ -3654,6 +3801,28 @@ function noteSheetSet(open){
   document.getElementById("readerNoteBtn").addEventListener("click", function(){ noteSheetSet(!noteSheetOpenState); });
   document.getElementById("noteSheetClose").addEventListener("click", function(){ noteSheetSet(false); });
   document.getElementById("noteNew").addEventListener("click", noteNew);
+  /* iOS 点按钮不给按钮焦点：输入框先失焦，:focus-within 消失，
+     保存栏会在 click 到达前 display:none，保存/导出点不到。
+     编辑状态多留 900ms，让这一 tap 的 click 落地。 */
+  var noteEditTimer = null;
+  function noteEditingOn(){
+    if(noteEditTimer){ clearTimeout(noteEditTimer); noteEditTimer = null; }
+    document.body.classList.add("note-editing");
+  }
+  function noteEditingOffSoon(){
+    if(noteEditTimer) clearTimeout(noteEditTimer);
+    noteEditTimer = setTimeout(function(){
+      document.body.classList.remove("note-editing");
+    }, 900);
+  }
+  document.querySelectorAll("[data-note],[data-note-sheet]").forEach(function(el){
+    el.addEventListener("focus", noteEditingOn);
+    el.addEventListener("blur", noteEditingOffSoon);
+  });
+  ["noteSave","noteNew","notePdf","sheetNoteSave","sheetNoteNew"].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener("pointerdown", noteEditingOn);
+  });
   /* 恢复草稿：写到一半关掉也不丢 */
   var restored = false;
   try{
