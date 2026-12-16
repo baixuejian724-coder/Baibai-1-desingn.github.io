@@ -772,6 +772,14 @@ input:focus,textarea:focus,select:focus{outline:none!important;box-shadow:none!i
   .hymn-cat{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1)}
   .hymn-cat.active{background:rgba(20,24,36,.08);color:var(--ink)}
   .hymn-cat:active{transform:scale(.96)}
+  .hymn-stack{position:relative;cursor:pointer;margin-bottom:14px}
+  .hymn-stack::before,.hymn-stack::after{content:"";position:absolute;left:10px;right:10px;height:calc(100% - 40px);top:7px;border:1px solid var(--line);border-radius:20px;background:var(--card);z-index:0}
+  .hymn-stack::after{left:20px;right:20px;top:14px;opacity:.55}
+  .hymn-stack .hymn-item{position:relative;z-index:1}
+  .hymn-stack-more{position:relative;z-index:1;text-align:center;font-size:12.5px;color:var(--muted);padding:18px 0 2px;font-weight:600}
+  .hymn-toggle{grid-column:1/-1;width:100%;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .hymn-toggle:active{transform:scale(.97)}
+  @media (min-width:768px){.hymn-stack{grid-column:1/-1}}
   .hymn-lyrics{font-size:13px;line-height:1.8;color:var(--muted);white-space:pre-wrap;margin-top:8px}
   .hymn-del{flex:0 0 auto;border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
   .hymn-empty{text-align:center;color:var(--muted);padding:28px 0;font-size:13.5px;line-height:1.8}
@@ -3115,6 +3123,7 @@ var HYMN_LYRICS_KEY = "bible-hymn-lyrics-v1";
 var hymnAudio = document.getElementById("hymnAudio");
 var hymnItems = [];        /* 本机 {id,title,duration,size,addedAt,lyrics,hasAudio} */
 var hymnCat = "worship";
+var hymnExpanded = false;
 var hymnSharedItems = [];  /* 共享 {id,title,file,lyrics,hasAudio,shared:true}，来自 assets/hymns.json；file可为站内路径或mp3直链 */
 function hymnLoadShared(){
   fetch("assets/hymns.json?t="+Date.now(), {cache:"no-store"})
@@ -3188,7 +3197,8 @@ function renderHymns(){
       : '<div class="hymn-empty empty-state"><span class="empty-icon">♪</span><span>'+(hymnCat==="quiet"?"暂无安静音乐":"暂无敬拜音乐")+'</span><small>在下方「上传诗歌」添加</small></div>';
     return;
   }
-  box.innerHTML = list.map(function(it,i){
+  if(q) hymnExpanded = true;
+  var itemHtml = function(it,i){
     var playing = hymnPlayingId===it.id && !hymnAudio.paused;
     var meta = (it.hasAudio ? ("音频"+(it.duration?" · "+hymnFmt(it.duration):"")) : "歌词");
     var badge = it.shared ? '<span class="hymn-badge">共享</span>' : '<span class="hymn-badge mine">我的</span>';
@@ -3202,7 +3212,17 @@ function renderHymns(){
       + '</div>'
       + (it.hasAudio && it.lyrics ? '<button class="hymn-del" type="button" data-hymn-lyrics="'+it.id+'" aria-label="歌词">词</button>' : '')
       + (it.shared ? '' : '<button class="hymn-del" type="button" data-hymn-del="'+it.id+'" aria-label="删除">✕</button>')+'</div>';
-  }).join("");
+  };
+  if(!hymnExpanded && list.length>1){
+    var top = list.filter(function(x){return x.id===hymnPlayingId;})[0] || list[0];
+    box.innerHTML = '<div class="hymn-stack" data-hymn-toggle role="button" tabindex="0" aria-expanded="false" aria-label="展开全部诗歌">'
+      + itemHtml(top,0)
+      + '<div class="hymn-stack-more">共 '+list.length+' 首 · 点开全部 ⌄</div></div>';
+    return;
+  }
+  var toggleBar = list.length>1
+    ? '<button class="hymn-toggle" type="button" data-hymn-toggle aria-expanded="true">收起 ⌃</button>' : '';
+  box.innerHTML = toggleBar + list.map(itemHtml).join("") + toggleBar;
 }
 function hymnSetMini(title){
   document.getElementById("miniName").textContent = title||"";
@@ -3336,6 +3356,7 @@ document.getElementById("miniClose").addEventListener("click", hymnStop);
 document.getElementById("hymnList").addEventListener("click", function(e){
   var t = e.target;
   var play = t.closest("[data-hymn-play]"), del = t.closest("[data-hymn-del]"), lyr = t.closest("[data-hymn-lyrics]");
+  if(!play && !del && !lyr && t.closest("[data-hymn-toggle]")){ hymnExpanded = !hymnExpanded; renderHymns(); return; }
   if(play){ hymnPlay(play.getAttribute("data-hymn-play")); return; }
   if(lyr){
     var el = document.getElementById("lyr-"+lyr.getAttribute("data-hymn-lyrics"));
@@ -3358,6 +3379,7 @@ document.getElementById("hymnList").addEventListener("click", function(e){
 Array.prototype.forEach.call(document.querySelectorAll("[data-hymn-cat]"), function(btn){
   btn.addEventListener("click", function(){
     hymnCat = btn.getAttribute("data-hymn-cat");
+    hymnExpanded = false;
     Array.prototype.forEach.call(document.querySelectorAll("[data-hymn-cat]"), function(b){ b.classList.toggle("active", b===btn); });
     document.getElementById("hymnCategory").value = hymnCat;
     renderHymns();
